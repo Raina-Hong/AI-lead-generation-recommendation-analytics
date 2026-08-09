@@ -3,8 +3,11 @@ const baseUrl = process.env.ROUTE_CHECK_BASE_URL ?? "http://localhost:3000";
 const routes = [
   { path: "/", expectedStatus: [307, 308], redirect: "manual" },
   { path: "/leads", marker: "data-route=\"leads\"" },
+  { path: "/leads?priority=high&stage=cart&sort=priority_desc&page=1", marker: "data-lead-workbench" },
   { path: "/leads?evidenceId=EV-20260805-0842", marker: "关键证据" },
   { path: "/leads/C-1048", marker: "data-route=\"lead-detail\"" },
+  { path: "/leads/C-1048?returnTo=%2Fleads%3Fpriority%3Dhigh&evidenceId=EV-20260805-0842", marker: "data-evidence-overlay" },
+  { path: "/leads/C-2187?returnTo=%2Fleads%3Fpage%3D2", marker: "周可" },
   { path: "/leads/C-1048/recommendations", marker: "data-route=\"recommendations\"" },
   { path: "/leads/C-1048/recommendations?selectedProduct=SKU-2841", marker: "已选择" },
   { path: "/leads/C-1048/action", marker: "data-route=\"action-review\"" },

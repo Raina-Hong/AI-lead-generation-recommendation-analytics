@@ -32,8 +32,12 @@ export interface LeadTask {
   primaryIntent: string;
   confidence: ConfidenceLabel;
   evidenceIds: EvidenceId[];
+  evidenceSummary: string;
+  evidenceDetail: string;
   suggestedAction: string;
   lastActiveAt: ISODateTime;
+  lastActiveLabel: string;
+  serviceRisk?: boolean;
   selectedProductId?: ProductId | null;
 }
 
@@ -49,6 +53,8 @@ export interface CustomerProfile {
 export type EvidenceSource =
   | "synthetic_demo_event"
   | "demo_inquiry"
+  | "synthetic_aggregate"
+  | "synthetic_support_record"
   | "historical_product_data";
 
 export interface Evidence {
@@ -59,6 +65,16 @@ export interface Evidence {
   occurredAt: ISODateTime;
   source: EvidenceSource;
   claim: string;
+  categoryLabel: string;
+  title: string;
+  sourceLabel: string;
+  eventType: string;
+  objectLabel: string;
+  rawRecordId: string;
+  stateAtCutoff: string;
+  systemInterpretation: string;
+  scoreSignal: string;
+  traceability: string[];
   cutoffSafe: boolean;
   synthetic: boolean;
 }
@@ -76,6 +92,7 @@ export interface IntentResult {
 }
 
 export interface LeadScoreContribution {
+  dimension: string;
   label: string;
   value: number;
   evidenceIds: EvidenceId[];
@@ -88,6 +105,33 @@ export interface LeadScoreResult {
   contributions: LeadScoreContribution[];
   version: string;
   cutoffTime: ISODateTime;
+}
+
+export interface LeadBehaviorEvent {
+  occurredAt: ISODateTime;
+  timeLabel: string;
+  typeLabel: string;
+  objectLabel: string;
+  summary: string;
+  evidenceId: EvidenceId;
+  sourceLabel: string;
+  contribution: number | null;
+  synthetic: true;
+}
+
+export interface LeadDetailInsight {
+  customerId: CustomerId;
+  summary: string;
+  summaryEvidenceIds: EvidenceId[];
+  synthetic: true;
+  overallConfidence: ConfidenceLabel;
+  uncertainty: string;
+  riskNote: string;
+  logicConflict: string;
+  timeline: LeadBehaviorEvent[];
+  supportingEvidence: string[];
+  counterEvidence: string[];
+  evidenceGaps: string[];
 }
 
 export interface RecommendationCandidate {
@@ -200,6 +244,7 @@ export interface SellerGrowthCopilotMockContract {
   evidence: Evidence[];
   intents: IntentResult[];
   leadScores: LeadScoreResult[];
+  leadDetails: LeadDetailInsight[];
   recommendations: RecommendationCandidate[];
   allowedActions: AllowedActionSet[];
   actionDrafts: ActionDraft[];
