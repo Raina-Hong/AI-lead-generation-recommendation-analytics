@@ -12,6 +12,7 @@ import type {
   RecommendationSet,
   SellerGrowthCopilotMockContract,
 } from "@/domain/contracts";
+import { createReadyActionDraft } from "@/domain/mock-action-generator";
 
 export const demoCustomerId = "C-1048" as const;
 export const demoCutoffTime = "2026-08-05T09:00:00+10:00";
@@ -746,24 +747,7 @@ export const allowedActionSets = [
   },
 ] satisfies AllowedActionSet[];
 
-export const actionDrafts = [
-  {
-    id: "DRAFT-C1048-001",
-    customerId: demoCustomerId,
-    selectedProductId: "SKU-2841",
-    status: "ready",
-    offerId: null,
-    messageDraft: "",
-    rationale: [],
-    warnings: ["本批次尚未连接 GPT，草稿字段为空。"],
-    humanReviewRequired: true,
-    abstain: false,
-    promptVersion: "not-connected",
-    modelVersion: "not-connected",
-    schemaVersion: "action-draft-v1",
-    createdAt: "2026-08-05T09:30:00+10:00",
-  },
-] satisfies ActionDraft[];
+export const actionDrafts = [createReadyActionDraft(demoCustomerId, "SKU-2841")] satisfies ActionDraft[];
 
 export const evaluationCases = [
   {

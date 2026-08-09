@@ -98,7 +98,7 @@ export function Breadcrumbs({ items }: { items: Array<{ label: string; href?: st
   );
 }
 
-export function TaskFlow({ customerId, current }: { customerId: string; current: 1 | 2 | 3 | 4 }) {
+export function TaskFlow({ customerId, current, lockConfirmation = false }: { customerId: string; current: 1 | 2 | 3 | 4; lockConfirmation?: boolean }) {
   const steps = [
     { label: "线索详情", href: `/leads/${customerId}` },
     { label: "商品推荐", href: `/leads/${customerId}/recommendations` },
@@ -112,24 +112,31 @@ export function TaskFlow({ customerId, current }: { customerId: string; current:
         const stepNo = index + 1;
         const active = stepNo === current;
         const done = stepNo < current;
+        const locked = lockConfirmation && stepNo === 4;
+        const content = (
+          <>
+            <span className={`flex size-6 items-center justify-center rounded-full text-xs ${active ? "bg-primary text-white" : done ? "bg-success text-white" : "bg-surface-muted text-text-secondary"}`}>
+              {done ? "✓" : stepNo}
+            </span>
+            {step.label}
+          </>
+        );
+        const className = `flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
+          active
+            ? "bg-primary-subtle text-primary-subtle-text"
+            : done
+              ? "text-success hover:bg-success-subtle"
+              : locked
+                ? "cursor-not-allowed text-text-tertiary"
+                : "text-text-secondary hover:bg-surface-muted"
+        }`;
         return (
           <li key={step.label}>
-            <Link
-              href={step.href}
-              aria-current={active ? "step" : undefined}
-              className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
-                active
-                  ? "bg-primary-subtle text-primary-subtle-text"
-                  : done
-                    ? "text-success hover:bg-success-subtle"
-                    : "text-text-secondary hover:bg-surface-muted"
-              }`}
-            >
-              <span className={`flex size-6 items-center justify-center rounded-full text-xs ${active ? "bg-primary text-white" : done ? "bg-success text-white" : "bg-surface-muted text-text-secondary"}`}>
-                {done ? "✓" : stepNo}
-              </span>
-              {step.label}
-            </Link>
+            {locked ? (
+              <span aria-disabled="true" title="完成 Validator 与人工批准后进入" className={className}>{content}</span>
+            ) : (
+              <Link href={step.href} aria-current={active ? "step" : undefined} className={className}>{content}</Link>
+            )}
           </li>
         );
       })}

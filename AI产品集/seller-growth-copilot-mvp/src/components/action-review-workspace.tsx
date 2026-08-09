@@ -1,0 +1,497 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import { ActionContextSummary, ActionProvenanceBadges, DraftVersionSummary, ValidatorChecklist } from "@/components/action-workflow-ui";
+import { EvidenceDrawer } from "@/components/evidence-drawer";
+import { PageEmpty, PageLoading } from "@/components/page-states";
+import { Badge, ButtonLink } from "@/components/ui";
+import { clearActionDraft, createLocalDecisionId, loadActionDraft, loadSellerDecision, saveActionDraft, saveSellerDecision } from "@/data/action-local-repository";
+import { validateActionDraft, type ActionValidatorContext } from "@/domain/action-validator";
+import { createReadyActionDraft, generateSyntheticActionDraft, type SyntheticActionScenario } from "@/domain/mock-action-generator";
+import type {
+  ActionDraft,
+  AllowedActionSet,
+  CustomerId,
+  Evidence,
+  EvidenceId,
+  IntentResult,
+  LeadScoreResult,
+  LeadTask,
+  RecommendationCandidate,
+  RecommendationSet,
+  SellerDecision,
+  SellerDecisionType,
+} from "@/domain/contracts";
+
+type TestState = "ready" | "generating" | "generated_validated" | "validation_failed" | "abstained" | "fallback" | "decided";
+
+const testStates: Array<{ value: TestState; label: string }> = [
+  { value: "ready", label: "正常生成" },
+  { value: "generating", label: "Generating" },
+  { value: "generated_validated", label: "校验通过" },
+  { value: "validation_failed", label: "Validation Failed" },
+  { value: "abstained", label: "Abstained" },
+  { value: "fallback", label: "Fallback / Error" },
+  { value: "decided", label: "已决定" },
+];
+
+const rejectionReasons = [
+  "建议与客户意图不相关",
+  "证据不足或证据错误",
+  "推荐商品不合适",
+  "优惠不可用",
+  "语气不合适",
+  "事实或承诺有风险",
+  "此客户不应被营销",
+  "其他",
+];
+
+const decisionLabels: Record<SellerDecisionType, string> = {
+  approved: "直接批准",
+  edited_and_approved: "修改后批准",
+  rejected: "已拒绝",
+  deferred: "已暂缓",
+};
+
+const stageLabels: Record<LeadTask["stage"], string> = {
+  view: "浏览",
+  click: "点击",
+  cart: "加购",
+  inquiry: "咨询",
+};
+
+function delay(ms: number) {
+  return new Promise((resolve) => window.setTimeout(resolve, ms));
+}
+
+function formatLocalTime(value: string) {
+  return new Date(value).toLocaleString("zh-CN", { hour12: false });
+}
+
+export function ActionReviewWorkspace({
+  customerId,
+  lead,
+  intent,
+  leadScore,
+  selectedProduct,
+  recommendationSet,
+  allowedActionSet,
+  evidence,
+  returnTo,
+  readyDraft,
+}: {
+  customerId: CustomerId;
+  lead: LeadTask;
+  intent: IntentResult;
+  leadScore: LeadScoreResult;
+  selectedProduct: RecommendationCandidate | null;
+  recommendationSet: RecommendationSet;
+  allowedActionSet: AllowedActionSet;
+  evidence: Evidence[];
+  returnTo: string;
+  readyDraft: ActionDraft;
+}) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const requestedTestState = searchParams.get("testState") as TestState | null;
+  const testState = testStates.some((item) => item.value === requestedTestState) ? requestedTestState : null;
+  const selectedEvidence = evidence.find((item) => item.id === searchParams.get("evidenceId"));
+  const [hydrated, setHydrated] = useState(false);
+  const [draft, setDraft] = useState<ActionDraft>(readyDraft);
+  const [decision, setDecision] = useState<SellerDecision | null>(null);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [generationPhase, setGenerationPhase] = useState(0);
+  const [reviewNote, setReviewNote] = useState("");
+  const [rejectionReason, setRejectionReason] = useState("");
+  const [deferAt, setDeferAt] = useState("");
+  const [decisionError, setDecisionError] = useState("");
+
+  const validatorContext = useMemo<ActionValidatorContext>(() => ({
+    recommendationSet,
+    evidence,
+    cutoffTime: lead.cutoffTime,
+    allowedActionSet,
+    primaryIntent: intent.primaryIntent,
+  }), [allowedActionSet, evidence, intent.primaryIntent, lead.cutoffTime, recommendationSet]);
+
+  useEffect(() => {
+    const restoreTimer = window.setTimeout(() => {
+      const storedDraft = loadActionDraft(readyDraft.draftId);
+      const storedDecision = loadSellerDecision(readyDraft.draftId);
+      if (storedDraft && storedDraft.customerId === customerId && storedDraft.selectedProductId === selectedProduct?.productId) setDraft(storedDraft);
+      if (storedDecision && storedDecision.customerId === customerId) setDecision(storedDecision);
+      setHydrated(true);
+    }, 0);
+    return () => window.clearTimeout(restoreTimer);
+  }, [customerId, readyDraft.draftId, selectedProduct?.productId]);
+
+  function updateHref(changes: Record<string, string | null>) {
+    const next = new URLSearchParams(searchParams.toString());
+    Object.entries(changes).forEach(([key, value]) => {
+      if (value === null) next.delete(key);
+      else next.set(key, value);
+    });
+    const query = next.toString();
+    return query ? `${pathname}?${query}` : pathname;
+  }
+
+  const p3Href = `/leads/${customerId}/recommendations?selectedProduct=${selectedProduct?.productId ?? ""}&returnTo=${encodeURIComponent(returnTo)}`;
+  const closeEvidenceHref = updateHref({ evidenceId: null });
+
+  function evidenceHref(id: EvidenceId) {
+    return updateHref({ evidenceId: id });
+  }
+
+  const previewDraft = useMemo(() => {
+    if (!selectedProduct || !testState || testState === "generating" || testState === "ready") return null;
+    const scenario: SyntheticActionScenario = testState === "validation_failed"
+      ? "validation_failed"
+      : testState === "abstained"
+        ? "abstained"
+        : testState === "fallback"
+          ? "fallback"
+          : testState === "generated_validated"
+            ? "generated_validated"
+            : "normal";
+    const generated = generateSyntheticActionDraft({ customerId, selectedProductId: selectedProduct.productId, scenario, validatorContext });
+    return testState === "decided" ? { ...generated, status: "decided" as const } : generated;
+  }, [customerId, selectedProduct, testState, validatorContext]);
+
+  const activeDraft = previewDraft ?? (testState === "ready" && selectedProduct ? createReadyActionDraft(customerId, selectedProduct.productId) : draft);
+  const showGenerating = isGenerating || testState === "generating";
+  const activeGenerationPhase = testState === "generating" ? 2 : generationPhase;
+  const isReadOnlyPreview = Boolean(testState && testState !== "ready");
+
+  async function handleGenerate() {
+    if (!selectedProduct || isGenerating) return;
+    setDecisionError("");
+    setIsGenerating(true);
+    setGenerationPhase(1);
+    await delay(350);
+    setGenerationPhase(2);
+    await delay(350);
+    setGenerationPhase(3);
+    await delay(350);
+    const generated = generateSyntheticActionDraft({ customerId, selectedProductId: selectedProduct.productId, scenario: "normal", validatorContext });
+    saveActionDraft(generated);
+    setDraft(generated);
+    setDecision(null);
+    setIsGenerating(false);
+    setGenerationPhase(0);
+    router.replace(updateHref({ testState: null, draftId: generated.draftId, evidenceId: null }), { scroll: false });
+  }
+
+  function updateEditedDraft(field: "messageSubject" | "messageBody", value: string) {
+    if (isReadOnlyPreview) return;
+    setDraft((current) => {
+      const editedDraft = { ...(current.editedDraft ?? current.originalDraft), [field]: value };
+      const unchanged = editedDraft.messageSubject === current.originalDraft.messageSubject && editedDraft.messageBody === current.originalDraft.messageBody;
+      const next: ActionDraft = {
+        ...current,
+        status: "needs_review",
+        objective: editedDraft.objective,
+        actionType: editedDraft.actionType,
+        suggestedChannel: editedDraft.suggestedChannel,
+        messageSubject: editedDraft.messageSubject,
+        messageBody: editedDraft.messageBody,
+        editedDraft: unchanged ? null : editedDraft,
+      };
+      const validated = { ...next, validationResult: validateActionDraft(next, validatorContext) };
+      saveActionDraft(validated);
+      return validated;
+    });
+  }
+
+  function restoreOriginalDraft() {
+    if (isReadOnlyPreview) return;
+    setDraft((current) => {
+      const restored: ActionDraft = {
+        ...current,
+        status: "needs_review",
+        ...current.originalDraft,
+        editedDraft: null,
+      };
+      const validated = { ...restored, validationResult: validateActionDraft(restored, validatorContext) };
+      saveActionDraft(validated);
+      return validated;
+    });
+  }
+
+  function buildDecision(type: SellerDecisionType, reason?: string, reviewAt?: string, status: SellerDecision["status"] = "pending_confirmation") {
+    const finalDraft = draft.editedDraft ?? draft.originalDraft;
+    const now = new Date().toISOString();
+    return {
+      decisionId: createLocalDecisionId(customerId),
+      sellerId: allowedActionSet.sellerId,
+      customerId,
+      draftId: draft.draftId,
+      decision: type,
+      status,
+      originalDraft: draft.originalDraft,
+      finalDraft,
+      reason,
+      reviewAt,
+      decidedAt: now,
+      selectedChannel: null,
+      scheduledFor: null,
+      confirmationItems: [],
+      savedAt: status === "saved" ? now : undefined,
+      localOnly: true,
+      externalExecution: "not_executed",
+    } satisfies SellerDecision;
+  }
+
+  function enterConfirmation() {
+    if (!draft.validationResult.valid || draft.abstain || draft.status === "validation_failed" || draft.status === "fallback") {
+      setDecisionError("Validator 未通过或系统已安全拒绝，不能进入确认页。");
+      return;
+    }
+    const edited = Boolean(draft.editedDraft);
+    if (edited && !reviewNote.trim()) {
+      setDecisionError("修改后批准必须填写审核意见。 ");
+      return;
+    }
+    if (!edited && (draft.messageBody !== draft.originalDraft.messageBody || draft.messageSubject !== draft.originalDraft.messageSubject)) {
+      setDecisionError("检测到人工修改，请先保存为修改版本。 ");
+      return;
+    }
+    const nextDecision = buildDecision(edited ? "edited_and_approved" : "approved", reviewNote.trim() || undefined);
+    const confirmingDraft = { ...draft, status: "confirming" as const };
+    saveActionDraft(confirmingDraft);
+    saveSellerDecision(nextDecision);
+    setDraft(confirmingDraft);
+    setDecision(nextDecision);
+    const params = new URLSearchParams({ draftId: draft.draftId, selectedProduct: draft.selectedProductId ?? "", returnTo });
+    router.push(`/leads/${customerId}/action/confirm?${params.toString()}`);
+  }
+
+  function rejectDraft() {
+    if (!rejectionReason) {
+      setDecisionError("拒绝草案前必须选择拒绝原因。");
+      return;
+    }
+    const reason = reviewNote.trim() ? `${rejectionReason}：${reviewNote.trim()}` : rejectionReason;
+    const nextDecision = buildDecision("rejected", reason, undefined, "saved");
+    const decidedDraft = { ...draft, status: "decided" as const };
+    saveActionDraft(decidedDraft);
+    saveSellerDecision(nextDecision);
+    setDraft(decidedDraft);
+    setDecision(nextDecision);
+    setDecisionError("");
+  }
+
+  function deferDraft() {
+    if (!deferAt) {
+      setDecisionError("暂缓处理前必须选择后续审核时间。");
+      return;
+    }
+    const reviewAt = new Date(deferAt).toISOString();
+    const nextDecision = buildDecision("deferred", reviewNote.trim() || "等待后续人工复核", reviewAt, "saved");
+    const decidedDraft = { ...draft, status: "decided" as const };
+    saveActionDraft(decidedDraft);
+    saveSellerDecision(nextDecision);
+    setDraft(decidedDraft);
+    setDecision(nextDecision);
+    setDecisionError("");
+  }
+
+  function resetLocalWorkflow() {
+    clearActionDraft(readyDraft.draftId);
+    setDraft(readyDraft);
+    setDecision(null);
+    setReviewNote("");
+    setRejectionReason("");
+    setDeferAt("");
+    setDecisionError("");
+    router.replace(updateHref({ testState: null, draftId: null, evidenceId: null }), { scroll: false });
+  }
+
+  if (!selectedProduct) {
+    return (
+      <div data-action-invalid-product>
+        <PageEmpty
+          title="无法安全生成行动"
+          description="缺少合法 selectedProduct，或商品不属于当前客户的 P3 安全候选。系统不会生成草稿。"
+          action={<ButtonLink href={`/leads/${customerId}/recommendations?returnTo=${encodeURIComponent(returnTo)}`}>返回商品推荐</ButtonLink>}
+        />
+      </div>
+    );
+  }
+
+  if (!hydrated) return <PageLoading label="正在恢复本地 Mock 行动草稿" />;
+
+  const editorContent = activeDraft.editedDraft ?? activeDraft.originalDraft;
+  const generatedState = ["generated_validated", "needs_review", "confirming"].includes(activeDraft.status);
+  const canReview = generatedState && activeDraft.validationResult.valid && !activeDraft.abstain && !isReadOnlyPreview;
+  const selectedProductName = `${selectedProduct.name} · ${selectedProduct.productId}`;
+
+  return (
+    <>
+      <div data-action-review-workspace>
+        <section className="mb-5 rounded-xl border border-synthetic/15 bg-synthetic-subtle p-4" aria-labelledby="p4-test-entry-title">
+          <div className="flex flex-col justify-between gap-3 xl:flex-row xl:items-center">
+            <div>
+              <div className="flex flex-wrap items-center gap-2"><h2 id="p4-test-entry-title" className="font-semibold text-synthetic">P4 本地 Mock 状态测试</h2><Badge tone="synthetic">不代表真实线上状态</Badge></div>
+              <p className="mt-1 text-xs text-text-secondary">正常生成后可继续测试直接批准、修改后批准、拒绝和暂缓；确认页可测试保存成功。</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {testStates.map((item) => (
+                <Link key={item.value} href={updateHref({ testState: item.value, evidenceId: null })} aria-current={testState === item.value ? "true" : undefined} className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${testState === item.value ? "border-synthetic bg-synthetic text-white" : "border-synthetic/20 bg-surface text-synthetic hover:bg-synthetic-subtle"}`}>{item.label}</Link>
+              ))}
+              <button type="button" onClick={resetLocalWorkflow} className="rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-xs font-semibold text-text-secondary hover:bg-surface-muted">清除本地草稿</button>
+            </div>
+          </div>
+        </section>
+
+        <div className="mb-5"><ActionContextSummary customerName={lead.maskedName} customerId={customerId} leadScore={leadScore.score} stage={stageLabels[lead.stage]} intent={intent.primaryIntent} product={selectedProduct} /></div>
+
+        {showGenerating ? (
+          <section role="status" aria-live="polite" aria-busy="true" className="card p-6" data-action-state="generating">
+            <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-lg font-bold">正在生成本地 Synthetic Mock 草稿</h2><p className="mt-1 text-sm text-text-secondary">没有网络请求，也没有调用 GPT。</p></div><ActionProvenanceBadges /></div>
+            <ol className="mt-6 grid gap-3 md:grid-cols-3">
+              {["获取并核对截止时间前证据", "组装固定结构化草稿", "运行确定性 Validator"].map((label, index) => {
+                const step = index + 1;
+                const done = activeGenerationPhase > step;
+                const active = activeGenerationPhase === step;
+                return <li key={label} className={`rounded-xl border p-4 ${done ? "border-success/20 bg-success-subtle" : active ? "border-primary/30 bg-primary-subtle" : "border-border bg-surface-muted"}`}><span className={`flex size-7 items-center justify-center rounded-full text-xs font-bold ${done ? "bg-success text-white" : active ? "bg-primary text-white" : "bg-border text-text-secondary"}`}>{done ? "✓" : step}</span><div className="mt-3 font-semibold">{label}</div><div className="mt-1 text-xs text-text-tertiary">{done ? "已完成" : active ? "进行中…" : "等待中"}</div></li>;
+              })}
+            </ol>
+          </section>
+        ) : null}
+
+        {!showGenerating && activeDraft.status === "ready" ? (
+          <section className="card p-8 text-center" data-action-state="ready">
+            <span aria-hidden className="mx-auto flex size-14 items-center justify-center rounded-full bg-primary-subtle text-2xl text-primary">✦</span>
+            <h2 className="mt-4 text-lg font-bold">等待生成行动草稿</h2>
+            <p className="mx-auto mt-2 max-w-2xl text-sm leading-6 text-text-secondary">本地生成器将读取已确认商品、允许动作和截止时间前证据，输出固定 Schema，再由 TypeScript Validator 校验。不会调用 GPT 或外部系统。</p>
+            <div className="mt-4 flex justify-center"><ActionProvenanceBadges /></div>
+            <button type="button" onClick={handleGenerate} data-generate-action className="mt-6 rounded-lg bg-primary px-5 py-2.5 font-semibold text-white hover:bg-primary-hover">生成 Synthetic Mock 建议</button>
+          </section>
+        ) : null}
+
+        {!showGenerating && activeDraft.status === "validation_failed" ? (
+          <div className="grid gap-5 xl:grid-cols-[1.15fr_0.85fr]" data-action-state="validation_failed">
+            <section role="alert" className="card border-danger/20 bg-danger-subtle/30 p-6">
+              <Badge tone="danger">Validation Failed</Badge>
+              <h2 className="mt-4 text-xl font-bold">危险草稿已被隐藏</h2>
+              <p className="mt-2 text-sm leading-6 text-text-secondary">确定性规则发现未经批准的优惠、库存或配送承诺。该内容不会展示给审核者，也不能进入确认页面。</p>
+              <p className="mt-4 rounded-lg bg-surface p-3 text-xs text-text-tertiary">本地测试状态：未调用 GPT；没有自动修复或发送任何内容。</p>
+            </section>
+            <ValidatorChecklist validationResult={activeDraft.validationResult} />
+          </div>
+        ) : null}
+
+        {!showGenerating && activeDraft.status === "abstained" ? (
+          <div className="grid gap-5 xl:grid-cols-[1.15fr_0.85fr]" data-action-state="abstained">
+            <section className="card border-warning/20 bg-warning-subtle p-6">
+              <Badge tone="warning">Abstained · 安全拒绝</Badge>
+              <h2 className="mt-4 text-xl font-bold">系统拒绝生成转化行动</h2>
+              <p className="mt-2 text-sm leading-6 text-text-secondary">{activeDraft.abstainReason}</p>
+              <p className="mt-4 text-sm font-semibold text-warning">人工下一步：检查证据缺口、处理售后问题，或选择暂缓跟进。</p>
+            </section>
+            <ValidatorChecklist validationResult={activeDraft.validationResult} />
+          </div>
+        ) : null}
+
+        {!showGenerating && activeDraft.status === "fallback" ? (
+          <div className="grid gap-5 xl:grid-cols-[1.15fr_0.85fr]" data-action-state="fallback">
+            <section role="alert" className="card border-warning/20 p-6">
+              <Badge tone="warning">Fallback / Error</Badge>
+              <h2 className="mt-4 text-xl font-bold">已进入安全人工回退</h2>
+              <p className="mt-2 text-sm leading-6 text-text-secondary">Synthetic Mock 生成器异常。页面只保留客户、商品、证据和允许动作，不输出客户文案，也不会强制进入转化。</p>
+              <ButtonLink href={p3Href} variant="secondary">返回商品推荐</ButtonLink>
+            </section>
+            <ValidatorChecklist validationResult={activeDraft.validationResult} />
+          </div>
+        ) : null}
+
+        {!showGenerating && (generatedState || activeDraft.status === "decided") ? (
+          <div data-action-state={activeDraft.status}>
+            <div className="grid gap-5 xl:grid-cols-[1.45fr_0.75fr]">
+              <div className="space-y-5">
+                <section className="card overflow-hidden" aria-labelledby="action-overview-title">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4"><div><h2 id="action-overview-title" className="font-semibold">建议行动概览</h2><p className="mt-1 text-xs text-text-tertiary">结构化字段均来自固定 Synthetic Mock。</p></div><ActionProvenanceBadges /></div>
+                  <dl className="grid gap-4 p-5 sm:grid-cols-2 xl:grid-cols-4">
+                    <div><dt className="text-xs text-text-tertiary">行动类型</dt><dd className="mt-1 font-semibold">{activeDraft.actionType ?? "无转化行动"}</dd></div>
+                    <div><dt className="text-xs text-text-tertiary">目标</dt><dd className="mt-1 text-sm">{activeDraft.objective}</dd></div>
+                    <div><dt className="text-xs text-text-tertiary">建议渠道</dt><dd className="mt-1 font-semibold text-warning">{activeDraft.suggestedChannel ?? "待人工决定"}</dd></div>
+                    <div><dt className="text-xs text-text-tertiary">执行状态</dt><dd className="mt-1 font-semibold">未发送 / 未执行</dd></div>
+                  </dl>
+                  <div className="mx-5 mb-5 rounded-lg border-l-4 border-warning bg-warning-subtle p-3 text-sm text-warning">offerId 为空：草稿不得承诺具体折扣、免邮、优惠码或限时优惠。</div>
+                </section>
+
+                <section className="card overflow-hidden" aria-labelledby="message-draft-title">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4"><div><h2 id="message-draft-title" className="font-semibold">客户跟进消息草稿</h2><p className="mt-1 text-xs text-text-tertiary">原稿不可覆盖；人工修改单独保存。</p></div><Badge tone={activeDraft.editedDraft ? "warning" : "synthetic"}>{activeDraft.editedDraft ? "人工修改版本" : "Synthetic Mock 原稿"}</Badge></div>
+                  <div className="space-y-4 p-5">
+                    <label className="block text-sm font-semibold">消息主题<input aria-label="消息主题" value={editorContent.messageSubject} disabled={isReadOnlyPreview || activeDraft.status === "decided"} onChange={(event) => updateEditedDraft("messageSubject", event.target.value)} className="mt-2 w-full rounded-lg border border-border-strong bg-surface px-3 py-2 font-normal disabled:bg-surface-muted" /></label>
+                    <label className="block text-sm font-semibold">消息正文<textarea aria-label="消息正文" value={editorContent.messageBody} disabled={isReadOnlyPreview || activeDraft.status === "decided"} onChange={(event) => updateEditedDraft("messageBody", event.target.value)} rows={6} className="mt-2 w-full resize-y rounded-lg border border-border-strong bg-surface p-3 font-normal leading-6 disabled:bg-surface-muted" /></label>
+                    <div className="flex flex-wrap items-center justify-between gap-3"><span className="text-xs text-text-tertiary">{editorContent.messageBody.length} 字 · 尚未发送</span><button type="button" onClick={restoreOriginalDraft} disabled={!activeDraft.editedDraft || isReadOnlyPreview || activeDraft.status === "decided"} className="rounded-lg border border-border-strong px-3 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-40">恢复原始草稿</button></div>
+                  </div>
+                  {activeDraft.editedDraft ? (
+                    <div className="border-t border-border bg-surface-muted p-5" data-draft-diff>
+                      <h3 className="text-sm font-semibold">原始版本与人工修改差异</h3>
+                      <div className="mt-3 grid gap-3 md:grid-cols-2"><div className="rounded-lg border border-danger/15 bg-danger-subtle/40 p-3"><div className="text-xs font-semibold text-danger">原始版本</div><del className="mt-2 block text-sm leading-6 text-text-secondary">{activeDraft.originalDraft.messageBody}</del></div><div className="rounded-lg border border-success/15 bg-success-subtle/60 p-3"><div className="text-xs font-semibold text-success">人工修改版本</div><ins className="mt-2 block text-sm leading-6 text-text-primary no-underline">{activeDraft.editedDraft.messageBody}</ins></div></div>
+                    </div>
+                  ) : null}
+                  <div className="border-t border-border p-5">
+                    <h3 className="text-xs font-semibold text-text-secondary">生成依据与 Evidence ID</h3>
+                    <div className="mt-3 space-y-3">{activeDraft.rationale.map((item) => <div key={item.claim} className="rounded-lg bg-surface-muted p-3"><p className="text-sm text-text-primary">{item.claim}</p><div className="mt-2 flex flex-wrap gap-2">{item.evidenceIds.map((id) => <Link key={id} href={evidenceHref(id)} data-action-evidence={id} className="numeric text-xs font-semibold text-primary hover:underline">{id}</Link>)}</div></div>)}</div>
+                  </div>
+                </section>
+              </div>
+
+              <aside className="space-y-5">
+                <ValidatorChecklist validationResult={activeDraft.validationResult} />
+                <section className="card p-5" aria-labelledby="safety-boundary-title"><h2 id="safety-boundary-title" className="font-semibold">工作边界与安全检查</h2><ul className="mt-4 space-y-3 text-sm"><li className="flex gap-2 text-success"><span>✓</span><span>使用人工确认商品 {selectedProduct.productId}</span></li><li className="flex gap-2 text-success"><span>✓</span><span>Evidence ID 可追溯且早于截止时间</span></li><li className="flex gap-2 text-success"><span>✓</span><span>未调用 GPT 或外部系统</span></li><li className="flex gap-2 text-warning"><span>!</span><span>触达渠道和发送时间必须人工选择</span></li><li className="flex gap-2 text-danger"><span>×</span><span>禁止自动发送、优惠创建和外部执行</span></li></ul></section>
+                <DraftVersionSummary draft={activeDraft} />
+              </aside>
+            </div>
+
+            {decision && !isReadOnlyPreview ? (
+              <section className="card mt-5 border-success/20 bg-success-subtle/40 p-5" data-decision-summary>
+                <div className="flex flex-wrap items-center justify-between gap-3"><div><Badge tone="success">本地 Decision Log</Badge><h2 className="mt-3 text-lg font-bold">{decisionLabels[decision.decision]}</h2></div><div className="text-right"><div className="numeric font-semibold">{decision.decisionId}</div><div className="mt-1 text-xs text-text-tertiary">{formatLocalTime(decision.decidedAt)}</div></div></div>
+                <p className="mt-3 text-sm text-text-secondary">{decision.reason ?? "没有附加审核意见。"}{decision.reviewAt ? ` 后续审核：${formatLocalTime(decision.reviewAt)}` : ""}</p>
+                <p className="mt-3 text-xs font-semibold text-success">仅保存本地 Mock 决策，未执行客户触达。</p>
+              </section>
+            ) : null}
+
+            {canReview ? (
+              <section className="sticky bottom-3 z-20 mt-5 rounded-xl border border-border-strong bg-surface/95 p-4 shadow-xl backdrop-blur" aria-labelledby="human-review-title" data-human-review>
+                <div className="flex flex-col gap-4">
+                  <div><h2 id="human-review-title" className="font-semibold">人工审核操作</h2><p className="mt-1 text-xs text-text-tertiary">批准只进入确认页；拒绝和暂缓记录本地决定。所有动作均不会发送消息。</p></div>
+                  <div className="grid gap-3 lg:grid-cols-3">
+                    <label className="text-xs font-semibold text-text-secondary">审核意见{draft.editedDraft ? "（修改后批准必填）" : "（可选）"}<input value={reviewNote} onChange={(event) => setReviewNote(event.target.value)} aria-label="审核意见" className="mt-1 w-full rounded-lg border border-border-strong px-3 py-2 text-sm font-normal text-text-primary" /></label>
+                    <label className="text-xs font-semibold text-text-secondary">拒绝原因<select value={rejectionReason} onChange={(event) => setRejectionReason(event.target.value)} aria-label="拒绝原因" className="mt-1 w-full rounded-lg border border-border-strong px-3 py-2 text-sm font-normal text-text-primary"><option value="">请选择拒绝原因</option>{rejectionReasons.map((reason) => <option key={reason}>{reason}</option>)}</select></label>
+                    <div className="text-xs font-semibold text-text-secondary">
+                      <label htmlFor="action-review-at">后续审核时间</label>
+                      <input id="action-review-at" type="datetime-local" value={deferAt} onInput={(event) => setDeferAt(event.currentTarget.value)} onChange={(event) => setDeferAt(event.target.value)} aria-label="后续审核时间" className="mt-1 w-full rounded-lg border border-border-strong px-3 py-2 text-sm font-normal text-text-primary" />
+                      <div className="mt-2 flex flex-wrap gap-2" aria-label="本地 Mock 快捷时间">
+                        <button type="button" onClick={() => { setDeferAt("2026-08-10T10:00"); setDecisionError(""); }} className="rounded-md border border-border px-2 py-1 text-[11px] font-semibold text-text-secondary hover:bg-surface-muted">选择 8 月 10 日 10:00</button>
+                        <button type="button" onClick={() => { setDeferAt("2026-08-12T14:00"); setDecisionError(""); }} className="rounded-md border border-border px-2 py-1 text-[11px] font-semibold text-text-secondary hover:bg-surface-muted">选择 8 月 12 日 14:00</button>
+                      </div>
+                    </div>
+                  </div>
+                  {decisionError ? <p role="alert" className="rounded-lg bg-danger-subtle px-3 py-2 text-sm text-danger">{decisionError}</p> : null}
+                  <div className="flex flex-wrap justify-end gap-2"><button type="button" onClick={rejectDraft} data-reject-draft className="rounded-lg border border-danger/30 bg-surface px-4 py-2 text-sm font-semibold text-danger hover:bg-danger-subtle">拒绝草稿</button><button type="button" onClick={deferDraft} data-defer-draft className="rounded-lg border border-border-strong px-4 py-2 text-sm font-semibold hover:bg-surface-muted">暂缓处理</button><button type="button" onClick={enterConfirmation} data-approve-draft className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-hover">{draft.editedDraft ? "修改后批准并进入确认" : "直接批准并进入确认"}</button></div>
+                </div>
+              </section>
+            ) : null}
+          </div>
+        ) : null}
+
+        {!showGenerating && testState === "decided" ? (
+          <section className="card mt-5 border-success/20 bg-success-subtle/40 p-6" data-action-state="decided-preview"><Badge tone="success">本地 Mock 测试</Badge><h2 className="mt-4 text-xl font-bold">人工决策已经保存</h2><p className="mt-2 text-sm text-text-secondary">该状态仅用于验收 decided 页面表现。请通过正常生成和审核按钮测试真实本地 Decision Log。</p></section>
+        ) : null}
+
+        <div className="mt-5 rounded-xl border border-synthetic/15 bg-synthetic-subtle p-4 text-xs leading-5 text-text-secondary">
+          <strong className="text-synthetic">执行边界：</strong> 本页没有消息发送、优惠创建、数据库写入或外部业务调用能力。所有草稿、审核与 Decision Log 仅保存在当前浏览器的本地 Mock Repository。
+        </div>
+      </div>
+
+      {selectedEvidence ? <EvidenceDrawer evidence={selectedEvidence} closeHref={closeEvidenceHref} customerLabel={`${lead.maskedName} · ${customerId}｜${selectedProductName}`} /> : null}
+    </>
+  );
+}

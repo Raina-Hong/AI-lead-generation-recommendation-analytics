@@ -238,31 +238,81 @@ export type ActionDraftStatus =
   | "validation_failed"
   | "fallback"
   | "confirming"
-  | "saved";
+  | "saved"
+  | "decided";
 
 export interface ActionRationale {
   claim: string;
   evidenceIds: EvidenceId[];
 }
 
+export type ActionValidationRuleKey =
+  | "selected_product"
+  | "evidence_exists"
+  | "evidence_before_cutoff"
+  | "offer_allowed"
+  | "offer_claims"
+  | "action_and_channel_allowed"
+  | "prohibited_promises"
+  | "human_review_required"
+  | "confirmation_gate"
+  | "safe_abstention";
+
+export interface ActionValidationRuleResult {
+  key: ActionValidationRuleKey;
+  label: string;
+  status: "passed" | "warning" | "failed";
+  hardRule: boolean;
+  detail: string;
+}
+
+export interface ActionValidationResult {
+  valid: boolean;
+  checkedAt: ISODateTime;
+  validatorVersion: string;
+  hardFailureCount: number;
+  rules: ActionValidationRuleResult[];
+}
+
+export interface ActionDraftContent {
+  objective: string;
+  actionType: AllowedAction | null;
+  suggestedChannel: "in_app_draft" | null;
+  messageSubject: string;
+  messageBody: string;
+}
+
 export interface ActionDraft {
-  id: DraftId;
+  draftId: DraftId;
   customerId: CustomerId;
   selectedProductId: ProductId | null;
   status: ActionDraftStatus;
-  actionType?: AllowedAction;
-  channel?: "in_app_draft";
+  objective: string;
+  actionType: AllowedAction | null;
+  suggestedChannel: "in_app_draft" | null;
+  messageSubject: string;
+  messageBody: string;
+  evidenceIds: EvidenceId[];
+  confidence: number;
+  riskFlags: string[];
   offerId: string | null;
-  messageDraft: string;
+  allowedActions: AllowedAction[];
+  validationResult: ActionValidationResult;
+  originalDraft: ActionDraftContent;
+  editedDraft: ActionDraftContent | null;
   rationale: ActionRationale[];
   warnings: string[];
   humanReviewRequired: true;
   abstain: boolean;
   abstainReason?: string | null;
+  generatedAt: ISODateTime;
+  generatorVersion: string;
   promptVersion: string;
   modelVersion: string;
   schemaVersion: string;
-  createdAt: ISODateTime;
+  synthetic: true;
+  offline: true;
+  gptCalled: false;
 }
 
 export type SellerDecisionType =
@@ -272,16 +322,23 @@ export type SellerDecisionType =
   | "deferred";
 
 export interface SellerDecision {
-  id: DecisionId;
+  decisionId: DecisionId;
   sellerId: SellerId;
   customerId: CustomerId;
   draftId: DraftId;
   decision: SellerDecisionType;
-  originalMessage: string;
-  finalMessage: string;
+  status: "pending_confirmation" | "saved";
+  originalDraft: ActionDraftContent;
+  finalDraft: ActionDraftContent;
   reason?: string;
   reviewAt?: ISODateTime;
-  createdAt: ISODateTime;
+  decidedAt: ISODateTime;
+  selectedChannel: "in_app_draft" | null;
+  scheduledFor: ISODateTime | null;
+  confirmationItems: string[];
+  savedAt?: ISODateTime;
+  localOnly: true;
+  externalExecution: "not_executed";
 }
 
 export interface EvaluationCase {
