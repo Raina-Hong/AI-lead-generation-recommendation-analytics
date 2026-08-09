@@ -1,0 +1,208 @@
+export type ISODateTime = string;
+export type SellerId = `seller_${string}`;
+export type CustomerId = `C-${number}`;
+export type EvidenceId = `EV-${string}`;
+export type ProductId = `SKU-${number}`;
+export type DraftId = `DRAFT-${string}`;
+export type DecisionId = `DEC-${string}`;
+export type EvaluationCaseId = `EVAL-${string}`;
+
+export type PriorityBand = "high" | "medium" | "low";
+export type ConfidenceLabel = "high" | "medium" | "low";
+export type LeadStage = "view" | "click" | "cart" | "inquiry";
+export type LeadTaskStatus =
+  | "to_review"
+  | "in_review"
+  | "draft_generated"
+  | "approved"
+  | "edited_and_approved"
+  | "rejected"
+  | "deferred";
+
+export interface LeadTask {
+  id: `LEAD-${string}`;
+  sellerId: SellerId;
+  customerId: CustomerId;
+  maskedName: string;
+  cutoffTime: ISODateTime;
+  priority: PriorityBand;
+  priorityScore: number;
+  stage: LeadStage;
+  status: LeadTaskStatus;
+  primaryIntent: string;
+  confidence: ConfidenceLabel;
+  evidenceIds: EvidenceId[];
+  suggestedAction: string;
+  lastActiveAt: ISODateTime;
+  selectedProductId?: ProductId | null;
+}
+
+export interface CustomerProfile {
+  sellerId: SellerId;
+  customerId: CustomerId;
+  maskedName: string;
+  displayScope: "demo_masked";
+  stage: LeadStage;
+  lastActiveAt: ISODateTime;
+}
+
+export type EvidenceSource =
+  | "synthetic_demo_event"
+  | "demo_inquiry"
+  | "historical_product_data";
+
+export interface Evidence {
+  id: EvidenceId;
+  customerId?: CustomerId;
+  productId?: ProductId;
+  type: "customer_event" | "customer_text" | "product_quality" | "fulfilment";
+  occurredAt: ISODateTime;
+  source: EvidenceSource;
+  claim: string;
+  cutoffSafe: boolean;
+  synthetic: boolean;
+}
+
+export interface IntentResult {
+  customerId: CustomerId;
+  primaryIntent: string;
+  secondaryIntent?: string;
+  confidence: number;
+  confidenceLabel: ConfidenceLabel;
+  conflict: boolean;
+  uncertainty?: string;
+  evidenceIds: EvidenceId[];
+  cutoffTime: ISODateTime;
+}
+
+export interface LeadScoreContribution {
+  label: string;
+  value: number;
+  evidenceIds: EvidenceId[];
+}
+
+export interface LeadScoreResult {
+  customerId: CustomerId;
+  score: number;
+  priority: PriorityBand;
+  contributions: LeadScoreContribution[];
+  version: string;
+  cutoffTime: ISODateTime;
+}
+
+export interface RecommendationCandidate {
+  productId: ProductId;
+  name: string;
+  category: string;
+  rank: number;
+  displayPrice: number;
+  score: number;
+  rating?: number;
+  onTimeDispatchRate?: number;
+  risk: "low" | "medium" | "high" | "unknown";
+  fitReason: string;
+  limitation?: string;
+  evidenceIds: EvidenceId[];
+  version: string;
+}
+
+export type AllowedAction =
+  | "send_value_message"
+  | "highlight_product_fit"
+  | "highlight_delivery_reliability"
+  | "answer_product_question"
+  | "route_to_customer_support"
+  | "defer_and_monitor"
+  | "no_marketing_action";
+
+export interface AllowedActionSet {
+  sellerId: SellerId;
+  customerId: CustomerId;
+  actions: AllowedAction[];
+  channels: Array<"in_app_draft">;
+  offerIds: string[];
+  marketingAllowed: boolean;
+  prohibitedReasons: string[];
+}
+
+export type ActionDraftStatus =
+  | "ready"
+  | "generating"
+  | "generated_validated"
+  | "needs_review"
+  | "abstained"
+  | "validation_failed"
+  | "fallback"
+  | "confirming"
+  | "saved";
+
+export interface ActionRationale {
+  claim: string;
+  evidenceIds: EvidenceId[];
+}
+
+export interface ActionDraft {
+  id: DraftId;
+  customerId: CustomerId;
+  selectedProductId: ProductId | null;
+  status: ActionDraftStatus;
+  actionType?: AllowedAction;
+  channel?: "in_app_draft";
+  offerId: string | null;
+  messageDraft: string;
+  rationale: ActionRationale[];
+  warnings: string[];
+  humanReviewRequired: true;
+  abstain: boolean;
+  abstainReason?: string | null;
+  promptVersion: string;
+  modelVersion: string;
+  schemaVersion: string;
+  createdAt: ISODateTime;
+}
+
+export type SellerDecisionType =
+  | "approved"
+  | "edited_and_approved"
+  | "rejected"
+  | "deferred";
+
+export interface SellerDecision {
+  id: DecisionId;
+  sellerId: SellerId;
+  customerId: CustomerId;
+  draftId: DraftId;
+  decision: SellerDecisionType;
+  originalMessage: string;
+  finalMessage: string;
+  reason?: string;
+  reviewAt?: ISODateTime;
+  createdAt: ISODateTime;
+}
+
+export interface EvaluationCase {
+  id: EvaluationCaseId;
+  scenario: string;
+  expectedIntent: string;
+  expectedActions: AllowedAction[];
+  forbiddenClaims: string[];
+  requiredEvidenceIds: EvidenceId[];
+  datasetVersion: string;
+  evaluationMode: "offline_human_and_rules";
+  synthetic: true;
+  severity: "low" | "medium" | "high";
+  status: "passed" | "failed" | "pending";
+}
+
+export interface SellerGrowthCopilotMockContract {
+  leads: LeadTask[];
+  profiles: CustomerProfile[];
+  evidence: Evidence[];
+  intents: IntentResult[];
+  leadScores: LeadScoreResult[];
+  recommendations: RecommendationCandidate[];
+  allowedActions: AllowedActionSet[];
+  actionDrafts: ActionDraft[];
+  decisions: SellerDecision[];
+  evaluationCases: EvaluationCase[];
+}
