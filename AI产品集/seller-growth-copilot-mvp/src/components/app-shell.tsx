@@ -48,7 +48,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <div className="mt-auto space-y-1 border-t border-border pt-4 text-xs text-text-tertiary">
           <div className="rounded-lg px-3 py-2">使用帮助</div>
-          <div className="rounded-lg px-3 py-2">产品说明 · MVP 批次 2（P1 / P2）</div>
+          <div className="rounded-lg px-3 py-2">产品说明 · MVP 批次 3（P1 / P2 / P3）</div>
         </div>
       </aside>
 

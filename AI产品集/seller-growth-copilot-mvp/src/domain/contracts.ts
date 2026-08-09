@@ -144,10 +144,70 @@ export interface RecommendationCandidate {
   rating?: number;
   onTimeDispatchRate?: number;
   risk: "low" | "medium" | "high" | "unknown";
+  confidence: ConfidenceLabel;
   fitReason: string;
   limitation?: string;
+  downgradeReason?: string;
   evidenceIds: EvidenceId[];
+  scoreDimensions: RecommendationScoreDimension[];
+  inventoryLabel: string;
+  priceGuardrailLabel: string;
+  fulfilmentLabel: string;
+  allowedScopeLabel: string;
+  diversityGroup: string;
+  synthetic: true;
   version: string;
+}
+
+export interface RecommendationScoreDimension {
+  key:
+    | "customer_relevance"
+    | "preference_fit"
+    | "product_quality"
+    | "fulfilment_reliability"
+    | "exploration_bonus"
+    | "delivery_risk"
+    | "concentration_penalty";
+  label: string;
+  value: number;
+  maxValue: number;
+  evidenceIds: EvidenceId[];
+  explanation: string;
+  kind: "positive" | "penalty";
+}
+
+export interface RecommendationGuardrailCheck {
+  key: "diversity" | "fairness" | "inventory" | "price" | "fulfilment" | "allowed_scope";
+  label: string;
+  status: "passed" | "warning" | "blocked";
+  detail: string;
+}
+
+export interface RecommendationExclusion {
+  productId: ProductId;
+  name: string;
+  originalRank: number;
+  outcome: "downgraded" | "excluded";
+  reason: string;
+  synthetic: true;
+}
+
+export interface RecommendationSet {
+  customerId: CustomerId;
+  generatedAt: ISODateTime;
+  productSnapshotAt: ISODateTime;
+  version: string;
+  rankingPolicyVersion: string;
+  initialCandidateCount: number;
+  eligibleCandidateCount: number;
+  displayedCandidateCount: number;
+  categoryCoverageCount: number;
+  duplicateCount: number;
+  maxFamilyConcentration: string;
+  candidates: RecommendationCandidate[];
+  guardrails: RecommendationGuardrailCheck[];
+  exclusions: RecommendationExclusion[];
+  synthetic: true;
 }
 
 export type AllowedAction =
@@ -246,6 +306,7 @@ export interface SellerGrowthCopilotMockContract {
   leadScores: LeadScoreResult[];
   leadDetails: LeadDetailInsight[];
   recommendations: RecommendationCandidate[];
+  recommendationSets: RecommendationSet[];
   allowedActions: AllowedActionSet[];
   actionDrafts: ActionDraft[];
   decisions: SellerDecision[];
