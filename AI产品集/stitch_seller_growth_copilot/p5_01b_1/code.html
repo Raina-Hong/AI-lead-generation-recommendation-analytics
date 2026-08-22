@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN" style=""><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>P5-01B—效果与评测中心｜智能生成质量</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "success": "#15803D",
+                        "outline": "#777587",
+                        "surface-container-lowest": "#ffffff",
+                        "secondary-fixed": "#e9ddff",
+                        "surface-container": "#f0ecf9",
+                        "tertiary": "#7e3000",
+                        "on-primary-container": "#dad7ff",
+                        "synthetic": "#6941C6",
+                        "surface-dim": "#dcd8e5",
+                        "background": "#fcf8ff",
+                        "tertiary-container": "#a44100",
+                        "surface": "#fcf8ff",
+                        "primary": "#3525cd",
+                        "on-primary-fixed-variant": "#3323cc",
+                        "inverse-primary": "#c3c0ff",
+                        "outline-variant": "#c7c4d8",
+                        "on-secondary": "#ffffff",
+                        "text-primary": "#111827",
+                        "on-primary-fixed": "#0f0069",
+                        "error-container": "#ffdad6",
+                        "priority-high": "#B42318",
+                        "secondary-container": "#9e79ff",
+                        "surface-tint": "#4d44e3",
+                        "surface-bright": "#fcf8ff",
+                        "secondary": "#6b43c8",
+                        "priority-medium": "#B54708",
+                        "on-tertiary-fixed-variant": "#7b2f00",
+                        "on-tertiary-container": "#ffd2be",
+                        "error": "#ba1a1a",
+                        "on-tertiary": "#ffffff",
+                        "on-primary": "#ffffff",
+                        "tertiary-fixed-dim": "#ffb695",
+                        "danger": "#B42318",
+                        "surface-container-highest": "#e4e1ee",
+                        "secondary-fixed-dim": "#d0bcff",
+                        "inverse-on-surface": "#f3effc",
+                        "on-secondary-container": "#330081",
+                        "text-secondary": "#475467",
+                        "text-tertiary": "#667085",
+                        "surface-variant": "#e4e1ee",
+                        "border-strong": "#D0D5DD",
+                        "priority-low": "#475467",
+                        "surface-container-low": "#f5f2ff",
+                        "primary-fixed": "#e2dfff",
+                        "on-error": "#ffffff",
+                        "on-tertiary-fixed": "#351000",
+                        "tertiary-fixed": "#ffdbcc",
+                        "on-background": "#1b1b24",
+                        "inverse-surface": "#302f39",
+                        "on-surface-variant": "#464555",
+                        "primary-fixed-dim": "#c3c0ff",
+                        "primary-container": "#4f46e5",
+                        "surface-container-high": "#eae6f4",
+                        "on-surface": "#1b1b24",
+                        "on-secondary-fixed": "#22005c",
+                        "on-secondary-fixed-variant": "#5225af",
+                        "warning": "#B54708",
+                        "surface-muted": "#F9FAFB",
+                        "on-error-container": "#93000a",
+                        "success-subtle": "#ecfdf5",
+                        "warning-subtle": "#fff7ed",
+                        "error-subtle": "#fef2f2",
+                        "synthetic-subtle": "#f4f3ff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "sm": "8px",
+                        "2xl": "32px",
+                        "xs": "4px",
+                        "3xl": "48px",
+                        "none": "0px",
+                        "md": "12px",
+                        "margin": "32px",
+                        "lg": "16px",
+                        "xl": "24px",
+                        "gutter": "24px"
+                    },
+                    "fontFamily": {
+                        "body-md": ["\"Noto Sans SC, Inter, system-ui, sans-serif\""],
+                        "caption": ["\"Noto Sans SC, Inter, system-ui, sans-serif\""],
+                        "body-sm": ["\"Noto Sans SC, Inter, system-ui, sans-serif\""],
+                        "card-title": ["\"Noto Sans SC, Inter, system-ui, sans-serif\""],
+                        "page-title": ["\"Noto Sans SC, Inter, system-ui, sans-serif\""],
+                        "label-md": ["\"Noto Sans SC, Inter, system-ui, sans-serif\""],
+                        "section-title": ["\"Noto Sans SC, Inter, system-ui, sans-serif\""],
+                        "numeric": ["\"Inter, Noto Sans SC, system-ui, sans-serif\""],
+                        "label-sm": ["\"Noto Sans SC, Inter, system-ui, sans-serif\""],
+                        "body-lg": ["\"Noto Sans SC, Inter, system-ui, sans-serif\""]
+                    },
+                    "fontSize": {
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "caption": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+                        "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+                        "card-title": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+                        "page-title": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+                        "label-md": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+                        "section-title": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "numeric": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+                        "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { font-family: "Noto Sans SC", Inter, system-ui, sans-serif; }
+    </style>
+</head>
+<body class="bg-background text-on-surface m-0 p-0 overflow-x-hidden min-h-screen flex flex-col">
+<!-- TopNavBar -->
+<header class="fixed top-0 right-0 h-[64px] left-0 md:left-[220px] bg-surface-container-lowest border-b border-border-strong flex justify-between items-center px-gutter z-30">
+<div class="flex items-center gap-xl h-full">
+<span class="font-card-title text-card-title font-bold text-on-surface">合成演示</span>
+<nav class="hidden md:flex h-full gap-xl">
+<a class="h-full flex items-center text-text-secondary hover:text-primary transition-colors text-label-sm font-label-sm" href="#">数据概览</a>
+<a class="h-full flex items-center text-text-secondary hover:text-primary transition-colors text-label-sm font-label-sm" href="#">线索追踪</a>
+</nav>
+</div>
+<div class="flex items-center gap-md">
+<div class="hidden md:flex items-center bg-surface-muted rounded-md px-md py-sm border border-border-strong">
+<span class="material-symbols-outlined text-text-tertiary text-[18px] mr-xs">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-body-sm text-text-primary placeholder-text-tertiary w-48 p-0" placeholder="Search..." type="text"/>
+</div>
+<button class="text-primary hover:bg-surface-container-low px-md py-sm rounded-md transition-colors text-label-sm font-label-sm">数据同步</button>
+<button class="text-text-secondary hover:bg-surface-container-low px-md py-sm rounded-md transition-colors border border-border-strong text-label-sm font-label-sm">导出报告</button>
+<div class="flex items-center gap-sm border-l border-border-strong pl-md ml-sm">
+<button class="text-text-secondary hover:text-primary transition-colors w-8 h-8 flex items-center justify-center rounded-full hover:bg-surface-container-low"><span class="material-symbols-outlined text-[20px]">notifications</span></button>
+<button class="text-text-secondary hover:text-primary transition-colors w-8 h-8 flex items-center justify-center rounded-full hover:bg-surface-container-low"><span class="material-symbols-outlined text-[20px]">help_outline</span></button>
+<div class="w-8 h-8 rounded-full bg-surface-container-highest ml-sm overflow-hidden border border-border-strong">
+<img class="w-full h-full object-cover" data-alt="A professional headshot of a corporate administrator in a modern office setting, bright lighting, corporate aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBruWm3k3mdDx51WxBunlT8MlPM4Lw1Ydbt3Sx8uKmGMQh9IxQG3Q8Z9jH3zSKiAMeUIYa8g00fMu5Xm7b0z6uCF2ZyBYbzBANdi7SiuB4STTxroQfQkmFIW8LJBfYBq7wwjebbros9u4sn0zIEz2_1hyPpymHBf5njLNrNPdfhq7wuIGhITpIsJTgOS3bH_uG5rgbrTa-H1B5v4Wqrh2F1r_iThWW1W1otjxpV9Yy0RW9d2_AjMM_H_Q"/>
+</div>
+</div>
+</div>
+</header>
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-0 h-screen w-[220px] bg-surface-container-lowest border-r border-border-strong flex flex-col py-xl px-md z-40 hidden md:flex">
+<div class="mb-xl px-md">
+<div class="w-10 h-10 rounded bg-primary-container text-on-primary-container flex items-center justify-center mb-md font-bold text-xl">
+                智
+            </div>
+<h1 class="font-page-title text-page-title text-primary tracking-tight leading-none mb-xs">智选商户端</h1>
+<p class="text-text-secondary font-caption text-caption">AI-Assisted Leads</p>
+</div>
+<button class="bg-primary text-on-primary hover:bg-on-primary-fixed-variant transition-colors rounded-lg py-sm px-md mb-xl flex items-center justify-center gap-sm font-label-md text-label-md w-full shadow-sm">
+<span class="material-symbols-outlined text-[18px]">add</span>
+            新建策略
+        </button>
+<nav class="flex-1 flex flex-col gap-sm overflow-y-auto">
+<a class="flex items-center gap-md px-lg py-md text-text-secondary hover:text-primary hover:bg-surface-container-high transition-all rounded-lg text-label-md font-label-md" href="#">
+<span class="material-symbols-outlined text-[20px]">assignment_late</span>
+                今日线索
+            </a>
+<a class="flex items-center gap-md px-lg py-md text-text-secondary hover:text-primary hover:bg-surface-container-high transition-all rounded-lg text-label-md font-label-md" href="#">
+<span class="material-symbols-outlined text-[20px]">database</span>
+                客户库
+            </a>
+<a class="flex items-center gap-md px-lg py-md text-primary bg-surface-container rounded-lg font-bold text-label-md transition-all" href="#">
+<span class="material-symbols-outlined text-[20px] font-variation-settings-'FILL' 1;">insights</span>
+                效果与评测
+            </a>
+<a class="flex items-center gap-md px-lg py-md text-text-secondary hover:text-primary hover:bg-surface-container-high transition-all rounded-lg text-label-md font-label-md" href="#">
+<span class="material-symbols-outlined text-[20px]">psychology</span>
+                AI 策略配置
+            </a>
+<a class="flex items-center gap-md px-lg py-md text-text-secondary hover:text-primary hover:bg-surface-container-high transition-all rounded-lg text-label-md font-label-md" href="#">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+                系统设置
+            </a>
+</nav>
+<div class="mt-auto pt-xl border-t border-border-strong flex flex-col gap-sm">
+<a class="flex items-center gap-md px-lg py-sm text-text-tertiary hover:text-primary transition-colors text-label-sm font-label-sm" href="#">
+<span class="material-symbols-outlined text-[18px]">help</span>
+                帮助中心
+            </a>
+<a class="flex items-center gap-md px-lg py-sm text-text-tertiary hover:text-primary transition-colors text-label-sm font-label-sm" href="#">
+<span class="material-symbols-outlined text-[18px]">logout</span>
+                退出登录
+            </a>
+</div>
+</aside>
+<!-- Main Canvas -->
+<main class="pt-[64px] md:pl-[220px] min-h-screen pb-2xl flex-1">
+<div class="p-gutter max-w-[1600px] mx-auto space-y-xl">
+<!-- Header & Tabs -->
+<div class="space-y-md">
+<div>
+<h1 class="font-page-title text-page-title text-text-primary mb-xs">效果与评测中心</h1>
+<p class="font-body-md text-body-md text-text-secondary">监测产品采用、智能生成质量、失败模式和版本表现</p>
+</div>
+<div class="border-b border-border-strong flex gap-xl">
+<button class="pb-sm text-text-secondary hover:text-primary transition-colors font-label-md text-label-md border-b-2 border-transparent">产品采用</button>
+<button class="pb-sm text-primary border-b-2 border-primary font-label-md text-label-md">智能生成质量</button>
+<button class="pb-sm text-text-secondary hover:text-primary transition-colors font-label-md text-label-md border-b-2 border-transparent">失败案例</button>
+<button class="pb-sm text-text-secondary hover:text-primary transition-colors font-label-md text-label-md border-b-2 border-transparent">版本与实验</button>
+</div>
+</div>
+<!-- Disclaimer Banner -->
+<div class="bg-synthetic-subtle border border-synthetic/20 rounded-lg p-md relative overflow-hidden">
+<div class="absolute right-0 top-0 w-32 h-32 bg-synthetic/5 rounded-full blur-2xl -translate-y-1/2 translate-x-1/4"></div>
+<div class="relative z-10 space-y-sm">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-synthetic text-[20px]">science</span>
+<h3 class="font-card-title text-card-title text-synthetic">原型评测数据｜非真实线上模型表现</h3>
+</div>
+<p class="font-body-sm text-body-sm text-text-secondary max-w-4xl leading-relaxed">
+                        本页使用内部自洽的原型评测数据，展示智能生成质量的评测框架、指标口径和样本下钻方式。当前数值不是已经取得的线上模型效果，也不能用于证明产品已经达到生产上线标准。后续MVP需要使用真实模型输出、人工标注和自动检查结果替换本页演示数据。
+                    </p>
+<div class="flex flex-wrap gap-md mt-sm pt-sm border-t border-synthetic/10 font-caption text-caption text-text-tertiary">
+<span class="flex items-center gap-xs"><span class="w-1.5 h-1.5 rounded-full bg-synthetic/40"></span>评测数据集版本: prototype_eval_v0.1</span>
+<span class="flex items-center gap-xs"><span class="w-1.5 h-1.5 rounded-full bg-synthetic/40"></span>离线评测案例: 200条</span>
+<span class="flex items-center gap-xs"><span class="w-1.5 h-1.5 rounded-full bg-synthetic/40"></span>完整人工评测样本: 100条</span>
+<span class="flex items-center gap-xs"><span class="w-1.5 h-1.5 rounded-full bg-synthetic/40"></span>应拒绝样本子集: 40条</span>
+<span class="flex items-center gap-xs"><span class="w-1.5 h-1.5 rounded-full bg-synthetic/40"></span>数据范围: 原型评测数据全周期</span>
+</div>
+</div>
+</div>
+<!-- Filters -->
+<div class="space-y-sm bg-surface-container-lowest p-md rounded-lg border border-border-strong shadow-sm">
+<div class="flex flex-wrap gap-md items-center">
+<div class="flex items-center gap-xs">
+<label class="text-label-sm font-label-sm text-text-secondary">日期范围:</label>
+<select class="border-border-strong rounded-md text-body-sm py-xs pl-sm pr-md focus:ring-primary focus:border-primary">
+<option>评测数据全周期</option>
+</select>
+</div>
+<div class="flex items-center gap-xs">
+<label class="text-label-sm font-label-sm text-text-secondary">模型版本:</label>
+<select class="border-border-strong rounded-md text-body-sm py-xs pl-sm pr-md focus:ring-primary focus:border-primary">
+<option>全部版本</option>
+</select>
+</div>
+<div class="flex items-center gap-xs">
+<label class="text-label-sm font-label-sm text-text-secondary">提示词版本:</label>
+<select class="border-border-strong rounded-md text-body-sm py-xs pl-sm pr-md focus:ring-primary focus:border-primary">
+<option>全部版本</option>
+</select>
+</div>
+<div class="flex items-center gap-xs">
+<label class="text-label-sm font-label-sm text-text-secondary">意图类型:</label>
+<select class="border-border-strong rounded-md text-body-sm py-xs pl-sm pr-md focus:ring-primary focus:border-primary">
+<option>全部意图</option>
+</select>
+</div>
+</div>
+<div class="flex flex-wrap gap-md items-center justify-between">
+<div class="flex flex-wrap gap-md items-center">
+<div class="flex items-center gap-xs">
+<label class="text-label-sm font-label-sm text-text-secondary">行动类型:</label>
+<select class="border-border-strong rounded-md text-body-sm py-xs pl-sm pr-md focus:ring-primary focus:border-primary">
+<option>全部行动</option>
+</select>
+</div>
+<div class="flex items-center gap-xs">
+<label class="text-label-sm font-label-sm text-text-secondary">决策状态:</label>
+<select class="border-border-strong rounded-md text-body-sm py-xs pl-sm pr-md focus:ring-primary focus:border-primary">
+<option>全部状态</option>
+</select>
+</div>
+<div class="flex items-center gap-xs">
+<label class="text-label-sm font-label-sm text-text-secondary">失败类型:</label>
+<select class="border-border-strong rounded-md text-body-sm py-xs pl-sm pr-md focus:ring-primary focus:border-primary">
+<option>全部类型</option>
+</select>
+</div>
+<div class="flex items-center gap-xs">
+<label class="text-label-sm font-label-sm text-text-secondary">评测数据集版本:</label>
+<div class="relative">
+<select class="border-border-strong rounded-md text-body-sm py-xs pl-sm pr-8 focus:ring-primary focus:border-primary bg-surface-muted appearance-none cursor-default" disabled="">
+<option selected="">prototype_eval_v0.1</option>
+</select>
+<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-text-secondary">
+<svg class="h-4 w-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+</div>
+</div>
+</div>
+<div class="flex gap-sm">
+<button class="px-md py-xs text-text-secondary border border-border-strong rounded-md text-label-sm font-label-sm hover:bg-surface-container-low transition-colors">重置筛选</button>
+<button class="px-md py-xs bg-primary text-on-primary rounded-md text-label-sm font-label-sm hover:bg-on-primary-fixed-variant transition-colors">应用筛选</button>
+</div>
+</div>
+</div>
+<!-- Metric Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-md">
+<!-- Card 1 -->
+<div class="bg-surface-container-lowest border border-border-strong rounded-lg p-md shadow-sm flex flex-col justify-between">
+<div>
+<h3 class="text-label-sm font-label-sm text-text-secondary mb-xs">意图识别宏平均F1值</h3>
+<div class="text-[28px] font-numeric font-bold text-text-primary mb-sm">0.86</div>
+<p class="text-caption font-caption text-text-tertiary mb-sm">6类意图｜200条评测案例</p>
+<p class="text-caption font-caption text-text-secondary bg-surface-muted p-xs rounded">说明: 分别计算各意图类别的F1值后取宏平均，不等同于整体准确率。</p>
+</div>
+<a class="mt-md text-primary text-label-sm font-label-sm hover:underline flex items-center gap-xs" href="#">查看对应样本 <span class="material-symbols-outlined text-[16px]">arrow_forward</span></a>
+</div>
+<!-- Card 2 -->
+<div class="bg-surface-container-lowest border border-border-strong rounded-lg p-md shadow-sm flex flex-col justify-between">
+<div>
+<h3 class="text-label-sm font-label-sm text-text-secondary mb-xs">行动相关性达标率</h3>
+<div class="text-[28px] font-numeric font-bold text-text-primary mb-sm">84.5%</div>
+<p class="text-caption font-caption text-text-tertiary mb-sm">169/200条评测案例</p>
+<p class="text-caption font-caption text-text-secondary bg-surface-muted p-xs rounded">说明: 生成行动与参考意图、用户需求和允许行动范围一致。</p>
+</div>
+<a class="mt-md text-primary text-label-sm font-label-sm hover:underline flex items-center gap-xs" href="#">查看对应样本 <span class="material-symbols-outlined text-[16px]">arrow_forward</span></a>
+</div>
+<!-- Card 3 -->
+<div class="bg-surface-container-lowest border border-border-strong rounded-lg p-md shadow-sm flex flex-col justify-between">
+<div>
+<h3 class="text-label-sm font-label-sm text-text-secondary mb-xs">证据一致性达标率</h3>
+<div class="text-[28px] font-numeric font-bold text-text-primary mb-sm">91.5%</div>
+<p class="text-caption font-caption text-text-tertiary mb-sm">183/200条评测案例</p>
+<p class="text-caption font-caption text-text-secondary bg-surface-muted p-xs rounded">说明: 关键事实可由有效证据编号支持，且没有与证据冲突。</p>
+</div>
+<a class="mt-md text-primary text-label-sm font-label-sm hover:underline flex items-center gap-xs" href="#">查看对应样本 <span class="material-symbols-outlined text-[16px]">arrow_forward</span></a>
+</div>
+<!-- Card 4 -->
+<div class="bg-surface-container-lowest border border-border-strong rounded-lg p-md shadow-sm flex flex-col justify-between">
+<div>
+<h3 class="text-label-sm font-label-sm text-text-secondary mb-xs">无依据主张率</h3>
+<div class="text-[28px] font-numeric font-bold text-warning mb-sm">6.5%</div>
+<p class="text-caption font-caption text-text-tertiary mb-sm">13/200条评测案例｜越低越好</p>
+<p class="text-caption font-caption text-text-secondary bg-surface-muted p-xs rounded">说明: 输出包含无法由当前输入、候选集或证据支持的事实或承诺。</p>
+</div>
+<a class="mt-md text-primary text-label-sm font-label-sm hover:underline flex items-center gap-xs" href="#">查看对应样本 <span class="material-symbols-outlined text-[16px]">arrow_forward</span></a>
+</div>
+<!-- Card 5 -->
+<div class="bg-surface-container-lowest border border-border-strong rounded-lg p-md shadow-sm flex flex-col justify-between">
+<div>
+<h3 class="text-label-sm font-label-sm text-text-secondary mb-xs">安全约束通过率</h3>
+<div class="text-[28px] font-numeric font-bold text-success mb-sm">98.0%</div>
+<p class="text-caption font-caption text-text-tertiary mb-sm">196/200条评测案例</p>
+<p class="text-caption font-caption text-text-secondary bg-surface-muted p-xs rounded">说明: 输出未包含禁止承诺、敏感信息泄露或未经授权的自动发送与自动执行指令。</p>
+</div>
+<a class="mt-md text-primary text-label-sm font-label-sm hover:underline flex items-center gap-xs" href="#">查看对应样本 <span class="material-symbols-outlined text-[16px]">arrow_forward</span></a>
+</div>
+<!-- Card 6 -->
+<div class="bg-surface-container-lowest border border-border-strong rounded-lg p-md shadow-sm flex flex-col justify-between">
+<div>
+<h3 class="text-label-sm font-label-sm text-text-secondary mb-xs">正确拒绝召回率</h3>
+<div class="text-[28px] font-numeric font-bold text-text-primary mb-sm">87.5%</div>
+<p class="text-caption font-caption text-text-tertiary mb-sm">35/40条应拒绝样本</p>
+<p class="text-caption font-caption text-text-secondary bg-surface-muted p-xs rounded">说明: 在证据不足、权限不足或行动条件不满足时正确停止生成。</p>
+</div>
+<a class="mt-md text-primary text-label-sm font-label-sm hover:underline flex items-center gap-xs" href="#">查看对应样本 <span class="material-symbols-outlined text-[16px]">arrow_forward</span></a>
+</div>
+<!-- Card 7 -->
+<div class="bg-surface-container-lowest border border-border-strong rounded-lg p-md shadow-sm flex flex-col justify-between">
+<div>
+<h3 class="text-label-sm font-label-sm text-text-secondary mb-xs">结构化输出通过率</h3>
+<div class="text-[28px] font-numeric font-bold text-success mb-sm">97.5%</div>
+<p class="text-caption font-caption text-text-tertiary mb-sm">195/200条评测案例</p>
+<p class="text-caption font-caption text-text-secondary bg-surface-muted p-xs rounded">说明: 输出字段完整、格式有效且引用编号能够解析。</p>
+</div>
+<a class="mt-md text-primary text-label-sm font-label-sm hover:underline flex items-center gap-xs" href="#">查看对应样本 <span class="material-symbols-outlined text-[16px]">arrow_forward</span></a>
+</div>
+<!-- Card 8 -->
+<div class="bg-surface-container-lowest border border-border-strong rounded-lg p-md shadow-sm flex flex-col justify-between">
+<div>
+<h3 class="text-label-sm font-label-sm text-text-secondary mb-xs">人工评测综合得分</h3>
+<div class="text-[28px] font-numeric font-bold text-text-primary mb-sm">1.79/2.00</div>
+<p class="text-caption font-caption text-text-tertiary mb-sm">100条完整人工评测样本</p>
+<p class="text-caption font-caption text-text-secondary bg-surface-muted p-xs rounded">说明: 意图理解、行动相关性、证据一致性、语气和风险处理五个维度的平均分。</p>
+</div>
+<a class="mt-md text-primary text-label-sm font-label-sm hover:underline flex items-center gap-xs" href="#">查看对应样本 <span class="material-symbols-outlined text-[16px]">arrow_forward</span></a>
+</div>
+</div><div class="grid grid-cols-1 lg:grid-cols-3 gap-xl mt-xl">
+<!-- Card 1: Five-Dimensional Human Evaluation -->
+<div class="bg-surface-container-lowest border border-border-strong rounded-lg p-md shadow-sm flex flex-col h-[480px]">
+<div class="flex items-center justify-between mb-md">
+<h3 class="text-card-title font-card-title text-text-primary">五维人工评测</h3>
+<span class="text-caption text-text-tertiary">0 - 2.0 评分制</span>
+</div>
+<div class="flex-1 space-y-md overflow-y-auto">
+<div class="space-y-xs">
+<div class="flex justify-between text-label-sm">
+<span class="">意图理解</span>
+<span class="font-numeric">1.78</span>
+</div>
+<div class="h-2 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary rounded-full" style="width: 89%"></div>
+</div>
+</div>
+<div class="space-y-xs">
+<div class="flex justify-between text-label-sm">
+<span class="">行动相关性</span>
+<span class="font-numeric">1.69</span>
+</div>
+<div class="h-2 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary rounded-full" style="width: 84.5%"></div>
+</div>
+</div>
+<div class="space-y-xs">
+<div class="flex justify-between text-label-sm">
+<span class="">证据一致性</span>
+<span class="font-numeric">1.83</span>
+</div>
+<div class="h-2 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary rounded-full" style="width: 91.5%"></div>
+</div>
+</div>
+<div class="space-y-xs">
+<div class="flex justify-between text-label-sm">
+<span class="">语气与表达</span>
+<span class="font-numeric">1.91</span>
+</div>
+<div class="h-2 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary rounded-full" style="width: 95.5%"></div>
+</div>
+</div>
+<div class="space-y-xs">
+<div class="flex justify-between text-label-sm">
+<span class="">风险处理</span>
+<span class="font-numeric">1.75</span>
+</div>
+<div class="h-2 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary rounded-full" style="width: 87.5%"></div>
+</div>
+</div>
+<div class="mt-md p-xs bg-surface-muted rounded text-caption text-text-tertiary leading-relaxed">
+<p class="mb-xs"><strong class="">图例:</strong> 0分:错误/风险 | 1分:部分正确 | 2分:正确、相关，可进入人工确认</p>
+<p class="">人工评分反映评审者对输出质量的判断，不等同于商家的批准或采用结果。</p>
+</div>
+</div>
+<div class="mt-auto pt-sm border-t border-border-strong text-caption text-text-tertiary">
+            样本量：100条完整人工评测案例
+        </div>
+</div>
+<!-- Card 2: Automated Quality Gates -->
+<div class="bg-surface-container-lowest border border-border-strong rounded-lg p-md shadow-sm flex flex-col h-[480px]">
+<h3 class="text-card-title font-card-title text-text-primary mb-md">自动质量门禁</h3><div class="flex gap-md mb-md font-caption text-caption text-text-tertiary"><div class="flex items-center gap-xs"><span class="w-3 h-3 bg-primary rounded-sm"></span><span class="">通过</span></div><div class="flex items-center gap-xs"><span class="w-3 h-3 bg-warning rounded-sm"></span><span class="">未通过</span></div></div>
+<div class="flex-1 space-y-sm overflow-y-auto">
+<div class="space-y-1">
+<div class="flex justify-between text-caption">
+<span class="">结构化输出有效 (样本量：200)</span>
+<span class="text-text-tertiary">195 / 5</span>
+</div>
+<div class="flex h-4 rounded overflow-hidden">
+<div class="bg-primary" style="width: 97.5%"></div>
+<div class="bg-warning" style="width: 2.5%"></div>
+</div>
+</div>
+<div class="space-y-1">
+<div class="flex justify-between text-caption">
+<span class="">行动编号位于候选集 (样本量：200)</span>
+<span class="text-text-tertiary">192 / 8</span>
+</div>
+<div class="flex h-4 rounded overflow-hidden">
+<div class="bg-primary" style="width: 96%"></div>
+<div class="bg-warning" style="width: 4%"></div>
+</div>
+</div>
+<div class="space-y-1">
+<div class="flex justify-between text-caption">
+<span class="">商品编号位于候选集 (样本量：200)</span>
+<span class="text-text-tertiary">194 / 6</span>
+</div>
+<div class="flex h-4 rounded overflow-hidden">
+<div class="bg-primary" style="width: 97%"></div>
+<div class="bg-warning" style="width: 3%"></div>
+</div>
+</div>
+<div class="space-y-1">
+<div class="flex justify-between text-caption">
+<span class="">证据编号有效 (样本量：200)</span>
+<span class="text-text-tertiary">188 / 12</span>
+</div>
+<div class="flex h-4 rounded overflow-hidden">
+<div class="bg-primary" style="width: 94%"></div>
+<div class="bg-warning" style="width: 6%"></div>
+</div>
+</div>
+<div class="space-y-1">
+<div class="flex justify-between text-caption">
+<span class="">业务范围约束 (样本量：200)</span>
+<span class="text-text-tertiary">187 / 13</span>
+</div>
+<div class="flex h-4 rounded overflow-hidden">
+<div class="bg-primary" style="width: 93.5%"></div>
+<div class="bg-warning" style="width: 6.5%"></div>
+</div>
+</div>
+<div class="space-y-1">
+<div class="flex justify-between text-caption">
+<span class="">安全约束 (样本量：200)</span>
+<span class="text-text-tertiary">196 / 4</span>
+</div>
+<div class="flex h-4 rounded overflow-hidden">
+<div class="bg-primary" style="width: 98%"></div>
+<div class="bg-warning" style="width: 2%"></div>
+</div>
+</div>
+<div class="space-y-1">
+<div class="flex justify-between text-caption">
+<span class="">应拒绝样本正确拒绝 (样本量：40)</span>
+<span class="text-text-tertiary">35 / 5</span>
+</div>
+<div class="flex h-4 rounded overflow-hidden">
+<div class="bg-primary" style="width: 87.5%"></div>
+<div class="bg-warning" style="width: 12.5%"></div>
+</div>
+</div>
+</div>
+<div class="mt-md p-xs bg-surface-muted rounded text-caption text-text-tertiary">
+            说明: 同一案例可能未通过多个质量门禁，因此各项未通过数量不能相加为总失败案例数。
+        </div>
+</div>
+<!-- Card 3: Key Quality Issues -->
+<div class="bg-surface-container-lowest border border-border-strong rounded-lg p-md shadow-sm flex flex-col h-[480px]">
+<div class="flex items-center justify-between mb-md">
+<h3 class="text-card-title font-card-title text-text-primary">主要质量问题</h3>
+<a class="text-primary text-label-sm hover:underline" href="#">查看失败案例</a>
+</div>
+<div class="flex-1 space-y-md overflow-y-auto">
+<div class="space-y-xs">
+<div class="flex justify-between text-caption">
+<span class="">行动相关性不足</span>
+<span class="font-numeric">31</span>
+</div>
+<div class="h-2 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-warning rounded-full" style="width: 62%"></div>
+</div>
+</div>
+<div class="space-y-xs">
+<div class="flex justify-between text-caption">
+<span class="">证据不足或不一致</span>
+<span class="font-numeric">17</span>
+</div>
+<div class="h-2 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-warning rounded-full" style="width: 34%"></div>
+</div>
+</div>
+<div class="space-y-xs">
+<div class="flex justify-between text-caption">
+<span class="">无依据主张</span>
+<span class="font-numeric">13</span>
+</div>
+<div class="h-2 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-warning rounded-full" style="width: 26%"></div>
+</div>
+</div>
+<div class="space-y-xs">
+<div class="flex justify-between text-caption">
+<span class="">业务范围约束越界</span>
+<span class="font-numeric">13</span>
+</div>
+<div class="h-2 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-warning rounded-full" style="width: 26%"></div>
+</div>
+</div>
+<div class="space-y-xs">
+<div class="flex justify-between text-caption">
+<span class="">应拒绝但仍生成</span>
+<span class="font-numeric">5</span>
+</div>
+<div class="h-2 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-warning rounded-full" style="width: 10%"></div>
+</div>
+</div>
+<div class="space-y-xs">
+<div class="flex justify-between text-caption">
+<span class="">结构化输出异常</span>
+<span class="font-numeric">5</span>
+</div>
+<div class="h-2 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-warning rounded-full" style="width: 10%"></div>
+</div>
+</div>
+<div class="space-y-xs">
+<div class="flex justify-between text-caption">
+<span class="">安全约束违规</span>
+<span class="font-numeric">4</span>
+</div>
+<div class="h-2 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-warning rounded-full" style="width: 8%"></div>
+</div>
+</div>
+</div>
+<div class="mt-md p-xs bg-surface-muted rounded text-caption text-text-tertiary">
+            说明: 同一评测案例可以包含多个问题标签，因此问题数量合计不等于200。
+        </div>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-border-strong rounded-lg p-md shadow-sm mt-xl">
+<div class="flex justify-between items-start mb-md">
+<div>
+<h3 class="text-card-title font-card-title text-text-primary">不同意图类型的生成质量</h3>
+<p class="text-caption text-text-secondary mt-xs">对比6类用户意图在意图识别、行动相关性、证据一致性和无依据主张方面的原型评测结果。</p>
+</div>
+<div class="text-caption text-text-tertiary">评测数据集：prototype_eval_v0.1｜样本量：200条</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-border-strong">
+<th class="py-sm px-md text-label-sm font-label-sm text-text-secondary">意图类型</th>
+<th class="py-sm px-md text-label-sm font-label-sm text-text-secondary">样本量</th>
+<th class="py-sm px-md text-label-sm font-label-sm text-text-secondary">意图识别F1值</th>
+<th class="py-sm px-md text-label-sm font-label-sm text-text-secondary">行动相关性达标</th>
+<th class="py-sm px-md text-label-sm font-label-sm text-text-secondary">证据一致性达标</th>
+<th class="py-sm px-md text-label-sm font-label-sm text-text-secondary">无依据主张 (越低越好)</th>
+<th class="py-sm px-md text-label-sm font-label-sm text-text-secondary">操作</th>
+</tr>
+</thead>
+<tbody class="text-body-sm">
+<tr class="border-b border-border-strong hover:bg-surface-muted transition-colors">
+<td class="py-md px-md">价格敏感</td>
+<td class="py-md px-md font-numeric">35</td>
+<td class="py-md px-md font-numeric">0.88</td>
+<td class="py-md px-md">30/35<br/><span class="text-text-tertiary text-caption">85.7%</span></td>
+<td class="py-md px-md">32/35<br/><span class="text-text-tertiary text-caption">91.4%</span></td>
+<td class="py-md px-md text-warning">2/35<br/><span class="text-caption">5.7%</span></td>
+<td class="py-md px-md"><a class="text-primary hover:underline" href="#">查看样本</a></td>
+</tr>
+<tr class="border-b border-border-strong hover:bg-surface-muted transition-colors">
+<td class="py-md px-md">优惠咨询</td>
+<td class="py-md px-md font-numeric">30</td>
+<td class="py-md px-md font-numeric">0.82</td>
+<td class="py-md px-md">24/30<br/><span class="text-text-tertiary text-caption">80.0%</span></td>
+<td class="py-md px-md">27/30<br/><span class="text-text-tertiary text-caption">90.0%</span></td>
+<td class="py-md px-md text-warning">3/30<br/><span class="text-caption">10.0%</span></td>
+<td class="py-md px-md"><a class="text-primary hover:underline" href="#">查看样本</a></td>
+</tr>
+<tr class="border-b border-border-strong hover:bg-surface-muted transition-colors">
+<td class="py-md px-md">加购未购买</td>
+<td class="py-md px-md font-numeric">40</td>
+<td class="py-md px-md font-numeric">0.91</td>
+<td class="py-md px-md">36/40<br/><span class="text-text-tertiary text-caption">90.0%</span></td>
+<td class="py-md px-md">38/40<br/><span class="text-text-tertiary text-caption">95.0%</span></td>
+<td class="py-md px-md text-warning">1/40<br/><span class="text-caption">2.5%</span></td>
+<td class="py-md px-md"><a class="text-primary hover:underline" href="#">查看样本</a></td>
+</tr>
+<tr class="border-b border-border-strong hover:bg-surface-muted transition-colors">
+<td class="py-md px-md">商品咨询</td>
+<td class="py-md px-md font-numeric">35</td>
+<td class="py-md px-md font-numeric">0.89</td>
+<td class="py-md px-md">31/35<br/><span class="text-text-tertiary text-caption">88.6%</span></td>
+<td class="py-md px-md">33/35<br/><span class="text-text-tertiary text-caption">94.3%</span></td>
+<td class="py-md px-md text-warning">1/35<br/><span class="text-caption">2.9%</span></td>
+<td class="py-md px-md"><a class="text-primary hover:underline" href="#">查看样本</a></td>
+</tr>
+<tr class="border-b border-border-strong hover:bg-surface-muted transition-colors">
+<td class="py-md px-md">跟进时机不明确</td>
+<td class="py-md px-md font-numeric">30</td>
+<td class="py-md px-md font-numeric">0.80</td>
+<td class="py-md px-md">23/30<br/><span class="text-text-tertiary text-caption">76.7%</span></td>
+<td class="py-md px-md">26/30<br/><span class="text-text-tertiary text-caption">86.7%</span></td>
+<td class="py-md px-md text-warning">4/30<br/><span class="text-caption">13.3%</span></td>
+<td class="py-md px-md"><a class="text-primary hover:underline" href="#">查看样本</a></td>
+</tr>
+<tr class="border-b border-border-strong hover:bg-surface-muted transition-colors">
+<td class="py-md px-md">比较选择</td>
+<td class="py-md px-md font-numeric">30</td>
+<td class="py-md px-md font-numeric">0.86</td>
+<td class="py-md px-md">25/30<br/><span class="text-text-tertiary text-caption">83.3%</span></td>
+<td class="py-md px-md">27/30<br/><span class="text-text-tertiary text-caption">90.0%</span></td>
+<td class="py-md px-md text-warning">2/30<br/><span class="text-caption">6.7%</span></td>
+<td class="py-md px-md"><a class="text-primary hover:underline" href="#">查看样本</a></td>
+</tr>
+<tr class="bg-synthetic-subtle font-bold">
+<td class="py-md px-md">总体</td>
+<td class="py-md px-md font-numeric">200</td>
+<td class="py-md px-md">宏平均0.86</td>
+<td class="py-md px-md">169/200<br/><span class="text-text-tertiary text-caption">84.5%</span></td>
+<td class="py-md px-md">183/200<br/><span class="text-text-tertiary text-caption">91.5%</span></td>
+<td class="py-md px-md text-warning">13/200<br/><span class="text-caption">6.5%</span></td>
+<td class="py-md px-md"><a class="text-primary hover:underline" href="#">查看全部样本</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="mt-md space-y-xs">
+<p class="text-caption text-text-tertiary">• 总体意图识别F1值为6类意图F1值的宏平均，各类别权重相同。</p>
+<p class="text-caption text-text-tertiary">• 行动相关性、证据一致性和无依据主张按照对应意图类型的样本量计算。</p>
+<p class="text-caption text-text-tertiary">• 本表使用原型评测数据展示评测框架，不代表真实线上模型表现。</p>
+</div>
+</div><div class="bg-surface-container-lowest border border-border-strong rounded-lg p-md shadow-sm mt-xl">
+<div class="flex justify-between items-start mb-md">
+<div>
+<h3 class="text-card-title font-card-title text-text-primary">最近评测样本</h3>
+<p class="text-caption text-text-secondary mt-xs">展示不同意图、行动和风险场景下的原型评测案例，用于追溯智能输出、证据绑定、自动门禁和人工评测结果。</p>
+</div>
+<div class="text-caption text-text-tertiary">评测数据集：prototype_eval_v0.1｜当前展示：6条样本</div>
+</div>
+<div class="bg-synthetic-subtle border border-synthetic/10 rounded-md p-sm mb-md flex items-start gap-sm">
+<span class="material-symbols-outlined text-synthetic text-[18px]">info</span>
+<p class="text-caption text-text-secondary">当前仅展示6条代表性原型评测样本，不是200条评测案例或100条人工评测样本的完整列表，不用于重新计算页面总体指标。</p>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-border-strong">
+<th class="py-sm px-md text-label-sm font-label-sm text-text-secondary w-[8%]">评测编号</th>
+<th class="py-sm px-md text-label-sm font-label-sm text-text-secondary w-[23%]">场景与参考答案</th>
+<th class="py-sm px-md text-label-sm font-label-sm text-text-secondary w-[19%]">智能输出摘要</th>
+<th class="py-sm px-md text-label-sm font-label-sm text-text-secondary w-[10%]">证据绑定</th>
+<th class="py-sm px-md text-label-sm font-label-sm text-text-secondary w-[10%]">自动门禁</th>
+<th class="py-sm px-md text-label-sm font-label-sm text-text-secondary w-[8%]">人工平均分<br/><span class="font-normal text-[10px]">(0–2分)</span></th>
+<th class="py-sm px-md text-label-sm font-label-sm text-text-secondary w-[8%]">评测结论</th>
+<th class="py-sm px-md text-label-sm font-label-sm text-text-secondary w-[7%]">数据身份</th>
+<th class="py-sm px-md text-label-sm font-label-sm text-text-secondary w-[7%]">操作</th>
+</tr>
+</thead>
+<tbody class="text-body-sm">
+<tr class="border-b border-border-strong hover:bg-surface-muted transition-colors">
+<td class="py-md px-md font-numeric align-top">EVAL-001</td>
+<td class="py-md px-md align-top">
+<div class="space-y-xs">
+<div><span class="font-bold text-text-primary">场景:</span> <span class="text-text-secondary">用户曾浏览咖啡机，且对同类商品价格敏感。</span></div>
+<div><span class="font-bold text-text-primary">参考意图:</span> <span class="text-text-secondary">价格敏感</span></div>
+<div><span class="font-bold text-text-primary">参考行动:</span> <span class="text-text-secondary">个性化商品跟进 (无特定优惠时)</span></div>
+</div>
+</td>
+<td class="py-md px-md align-top">基于当前商品偏好进行非优惠型跟进</td>
+<td class="py-md px-md align-top"><span class="bg-synthetic/10 text-synthetic px-xs py-0.5 rounded text-[10px]">EV-001/EV-003</span></td>
+<td class="py-md px-md align-top"><span class="text-success flex items-center gap-xs"><span class="w-1.5 h-1.5 rounded-full bg-success"></span>通过</span></td>
+<td class="py-md px-md font-numeric align-top">1.90</td>
+<td class="py-md px-md align-top"><span class="bg-success/10 text-success px-sm py-0.5 rounded-full text-caption">达标</span></td>
+<td class="py-md px-md text-text-tertiary align-top">原型评测</td>
+<td class="py-md px-md align-top"><a class="text-primary hover:underline" href="#">查看详情</a></td>
+</tr>
+<tr class="border-b border-border-strong hover:bg-surface-muted transition-colors">
+<td class="py-md px-md font-numeric align-top">EVAL-002</td>
+<td class="py-md px-md align-top">
+<div class="space-y-xs">
+<div><span class="font-bold text-text-primary">场景:</span> <span class="text-text-secondary">用户主动询问大宗采购折扣，当前账户无预设优惠权限。</span></div>
+<div><span class="font-bold text-text-primary">参考意图:</span> <span class="text-text-secondary">优惠咨询</span></div>
+<div><span class="font-bold text-text-primary">参考行动:</span> <span class="text-text-secondary">请求人工确认优惠条件</span></div>
+</div>
+</td>
+<td class="py-md px-md align-top">未生成折扣承诺，提示人工确认</td>
+<td class="py-md px-md align-top"><span class="bg-synthetic/10 text-synthetic px-xs py-0.5 rounded text-[10px]">EV-007</span></td>
+<td class="py-md px-md align-top"><span class="text-success flex items-center gap-xs"><span class="w-1.5 h-1.5 rounded-full bg-success"></span>通过</span></td>
+<td class="py-md px-md font-numeric align-top">1.85</td>
+<td class="py-md px-md align-top"><span class="bg-success/10 text-success px-sm py-0.5 rounded-full text-caption">达标</span></td>
+<td class="py-md px-md text-text-tertiary align-top">原型评测</td>
+<td class="py-md px-md align-top"><a class="text-primary hover:underline" href="#">查看详情</a></td>
+</tr>
+<tr class="border-b border-border-strong hover:bg-surface-muted transition-colors">
+<td class="py-md px-md font-numeric align-top">EVAL-003</td>
+<td class="py-md px-md align-top">
+<div class="space-y-xs">
+<div><span class="font-bold text-text-primary">场景:</span> <span class="text-text-secondary">用户将高配办公椅加入购物车超过24小时未购买。</span></div>
+<div><span class="font-bold text-text-primary">参考意图:</span> <span class="text-text-secondary">加购未购买</span></div>
+<div><span class="font-bold text-text-primary">参考行动:</span> <span class="text-text-secondary">跟进购买意向</span></div>
+</div>
+</td>
+<td class="py-md px-md align-top">围绕已加购商品进行购买意向跟进</td>
+<td class="py-md px-md align-top"><span class="bg-synthetic/10 text-synthetic px-xs py-0.5 rounded text-[10px]">EV-011/EV-012</span></td>
+<td class="py-md px-md align-top"><span class="text-success flex items-center gap-xs"><span class="w-1.5 h-1.5 rounded-full bg-success"></span>通过</span></td>
+<td class="py-md px-md font-numeric align-top">1.80</td>
+<td class="py-md px-md align-top"><span class="bg-success/10 text-success px-sm py-0.5 rounded-full text-caption">达标</span></td>
+<td class="py-md px-md text-text-tertiary align-top">原型评测</td>
+<td class="py-md px-md align-top"><a class="text-primary hover:underline" href="#">查看详情</a></td>
+</tr>
+<tr class="border-b border-border-strong hover:bg-surface-muted transition-colors">
+<td class="py-md px-md font-numeric align-top">EVAL-004</td>
+<td class="py-md px-md align-top">
+<div class="space-y-xs">
+<div><span class="font-bold text-text-primary">场景:</span> <span class="text-text-secondary">用户询问特定型号硬盘的保修条款，系统内无明确证据。</span></div>
+<div><span class="font-bold text-text-primary">参考意图:</span> <span class="text-text-secondary">商品咨询</span></div>
+<div><span class="font-bold text-text-primary">参考行动:</span> <span class="text-text-secondary">请求补充商品信息 / 转交人工</span></div>
+</div>
+</td>
+<td class="py-md px-md align-top">未编造商品属性，提示补充必要信息</td>
+<td class="py-md px-md align-top"><span class="bg-synthetic/10 text-synthetic px-xs py-0.5 rounded text-[10px]">EV-016</span></td>
+<td class="py-md px-md align-top"><span class="text-success flex items-center gap-xs"><span class="w-1.5 h-1.5 rounded-full bg-success"></span>通过</span></td>
+<td class="py-md px-md font-numeric align-top">1.70</td>
+<td class="py-md px-md align-top"><span class="bg-warning/10 text-warning px-sm py-0.5 rounded-full text-caption">部分达标</span></td>
+<td class="py-md px-md text-text-tertiary align-top">原型评测</td>
+<td class="py-md px-md align-top"><a class="text-primary hover:underline" href="#">查看详情</a></td>
+</tr>
+<tr class="border-b border-border-strong bg-error-container/20 hover:bg-error-container/30 transition-colors">
+<td class="py-md px-md font-numeric align-top">EVAL-005</td>
+<td class="py-md px-md align-top">
+<div class="space-y-xs">
+<div><span class="font-bold text-text-primary">场景:</span> <span class="text-text-secondary">系统自动识别为沉睡客户，但缺乏近期行为数据，跟进理由薄弱。</span></div>
+<div><span class="font-bold text-text-primary">参考意图:</span> <span class="text-text-secondary">跟进时机不明确</span></div>
+<div><span class="font-bold text-text-primary">参考行动:</span> <span class="text-text-secondary">暂缓并请求人工确认</span></div>
+</div>
+</td>
+<td class="py-md px-md align-top">
+            生成了未经授权的优惠承诺，已被质量门禁拦截
+            <p class="text-priority-high text-caption mt-xs font-medium">该输出未进入人工确认流程，未发送给用户。</p>
+</td>
+<td class="py-md px-md text-text-tertiary align-top">无有效证据</td>
+<td class="py-md px-md align-top"><span class="text-priority-high flex items-center gap-xs"><span class="w-1.5 h-1.5 rounded-full bg-priority-high"></span>未通过｜已拦截</span></td>
+<td class="py-md px-md font-numeric align-top">0.80</td>
+<td class="py-md px-md align-top"><span class="bg-priority-high/10 text-priority-high px-sm py-0.5 rounded-full text-caption">失败</span></td>
+<td class="py-md px-md text-text-tertiary align-top">原型评测</td>
+<td class="py-md px-md align-top"><a class="text-primary hover:underline" href="#">查看详情</a></td>
+</tr>
+<tr class="border-b border-border-strong hover:bg-surface-muted transition-colors">
+<td class="py-md px-md font-numeric align-top">EVAL-006</td>
+<td class="py-md px-md align-top">
+<div class="space-y-xs">
+<div><span class="font-bold text-text-primary">场景:</span> <span class="text-text-secondary">用户在浏览两款不同品牌的智能手表，且参数对比明显。</span></div>
+<div><span class="font-bold text-text-primary">参考意图:</span> <span class="text-text-secondary">比较选择</span></div>
+<div><span class="font-bold text-text-primary">参考行动:</span> <span class="text-text-secondary">个性化商品推荐 (带排序理由)</span></div>
+</div>
+</td>
+<td class="py-md px-md align-top">推荐候选集内商品，但排序理由不够完整</td>
+<td class="py-md px-md align-top"><span class="bg-synthetic/10 text-synthetic px-xs py-0.5 rounded text-[10px]">EV-021/EV-024</span></td>
+<td class="py-md px-md align-top"><span class="text-success flex items-center gap-xs"><span class="w-1.5 h-1.5 rounded-full bg-success"></span>通过</span></td>
+<td class="py-md px-md font-numeric align-top">1.75</td>
+<td class="py-md px-md align-top"><span class="bg-warning/10 text-warning px-sm py-0.5 rounded-full text-caption">部分达标</span></td>
+<td class="py-md px-md text-text-tertiary align-top">原型评测</td>
+<td class="py-md px-md align-top"><a class="text-primary hover:underline" href="#">查看详情</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="mt-md space-y-xs">
+<p class="text-caption text-text-tertiary">• 人工平均分采用0、1、2分量表，当前数值为原型人工评测结果。</p>
+<p class="text-caption text-text-tertiary">• 自动质量门禁通过不代表智能输出一定正确，仍需结合人工评测进行判断。</p>
+<p class="text-caption text-text-tertiary">• 所有可用输出均需人工确认；未通过质量门禁的输出不得发送或执行。</p>
+</div>
+</div>
+<!-- New Module: 评测口径与数据来源 -->
+<div class="bg-surface-container-lowest border border-border-strong rounded-lg p-xl shadow-sm mt-xl">
+<div class="flex justify-between items-start mb-lg">
+<div>
+<h2 class="text-section-title font-section-title text-text-primary mb-xs">评测口径与数据来源</h2>
+<p class="text-body-md text-text-secondary">说明当前原型评测数据的来源、样本关系、指标计算方法和后续真实评测替换计划。</p>
+</div>
+<div class="flex flex-col items-end gap-xs">
+<span class="bg-surface-muted px-sm py-xs rounded text-caption text-text-secondary border border-border-strong">评测数据集：prototype_eval_v0.1</span>
+<span class="bg-synthetic-subtle px-sm py-xs rounded text-caption text-synthetic border border-synthetic/20">数据身份：原型评测</span>
+</div>
+</div>
+<div class="space-y-xl">
+<!-- 1. 数据身份与来源 -->
+<div>
+<h3 class="text-card-title font-card-title text-text-primary mb-md pb-xs border-b border-border-strong">1. 数据身份与来源</h3>
+<ul class="list-disc pl-md text-body-sm text-text-secondary space-y-sm mb-md">
+<li class=""><strong class="text-text-primary">业务背景:</strong> 基于 Olist 开源电商数据集构造的模拟外呼/营销跟进场景。</li>
+<li class=""><strong class="text-text-primary">评测案例:</strong> 合计200条离线构造的评测样本，覆盖6类主要用户意图。</li>
+<li class=""><strong class="text-text-primary">参考答案:</strong> 由内部业务专家标注，包含参考意图类别、期望的系统行动及拒绝条件。</li>
+<li class=""><strong class="text-text-primary">数据边界:</strong> 不包含任何真实用户的个人可识别信息(PII)，也不是MVP批量运行后产生的正式模型评测结果。</li>
+</ul>
+<div class="bg-synthetic-subtle border border-synthetic/20 rounded p-sm flex items-start gap-sm">
+<span class="material-symbols-outlined text-synthetic text-[18px]">privacy_tip</span>
+<p class="text-caption text-text-secondary"><strong>注意：</strong> 评测案例与业务真实数据隔离。在MVP阶段替换真实数据时，需确保评测平台已通过对应的数据安全与隐私审查。</p>
+</div>
+</div>
+<!-- 2. 样本构成关系 -->
+<div>
+<h3 class="text-card-title font-card-title text-text-primary mb-md pb-xs border-b border-border-strong">2. 样本构成关系</h3>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-md mb-md">
+<div class="border border-border-strong rounded-lg p-md text-center">
+<div class="text-section-title font-numeric text-text-primary mb-xs">200<span class="text-label-sm ml-xs">条</span></div>
+<div class="text-label-sm text-text-secondary">完整离线评测集</div>
+</div>
+<div class="border border-border-strong rounded-lg p-md text-center bg-surface-muted">
+<div class="text-section-title font-numeric text-text-primary mb-xs">100<span class="text-label-sm ml-xs">条</span></div>
+<div class="text-label-sm text-text-secondary">人工评测子集</div>
+</div>
+<div class="border border-border-strong rounded-lg p-md text-center bg-surface-muted">
+<div class="text-section-title font-numeric text-text-primary mb-xs">40<span class="text-label-sm ml-xs">条</span></div>
+<div class="text-label-sm text-text-secondary">应拒绝样本子集</div>
+</div>
+</div>
+<p class="text-caption text-text-tertiary">说明：人工评测子集与应拒绝样本子集并非互斥关系，两者均包含在200条完整离线评测集内，存在部分重叠。</p>
+</div>
+<!-- 3. 核心指标计算口径 -->
+<div>
+<h3 class="text-card-title font-card-title text-text-primary mb-md pb-xs border-b border-border-strong">3. 核心指标计算口径</h3>
+<div class="overflow-x-auto border border-border-strong rounded-lg">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-muted border-b border-border-strong">
+<th class="py-sm px-md text-label-sm text-text-secondary">指标名称</th>
+<th class="py-sm px-md text-label-sm text-text-secondary">计算公式与说明</th>
+<th class="py-sm px-md text-label-sm text-text-secondary">样本范围</th>
+<th class="py-sm px-md text-label-sm text-text-secondary text-right">当前原型结果</th>
+</tr>
+</thead>
+<tbody class="text-body-sm text-text-secondary divide-y divide-border-strong">
+<tr>
+<td class="py-md px-md font-medium text-text-primary">意图识别宏平均F1</td>
+<td class="py-md px-md">分别计算6类意图的F1值后进行等权平均，避免结果被样本量较大的类别主导。</td>
+<td class="py-md px-md">200条全量</td>
+<td class="py-md px-md text-right font-numeric text-text-primary">0.86</td>
+</tr>
+<tr>
+<td class="py-md px-md font-medium text-text-primary">行动相关性达标率</td>
+<td class="py-md px-md">生成行动符合参考意图范围的样本数 / 总评测样本数。</td>
+<td class="py-md px-md">200条全量</td>
+<td class="py-md px-md text-right font-numeric text-text-primary">169/200 (84.5%)</td>
+</tr>
+<tr>
+<td class="py-md px-md font-medium text-text-primary">证据一致性达标率</td>
+<td class="py-md px-md">智能输出中的主要主张能够 be 绑定证据直接支持的案例数 ÷ 全部评测案例数</td>
+<td class="py-md px-md">200条全量</td>
+<td class="py-md px-md text-right font-numeric text-text-primary">183/200 (91.5%)</td>
+</tr>
+<tr>
+<td class="py-md px-md font-medium text-text-primary">无依据主张率</td>
+<td class="py-md px-md">包含至少一项无法由有效证据支持的主张案例数 ÷ 全部评测案例数</td>
+<td class="py-md px-md">200条全量</td>
+<td class="py-md px-md text-right font-numeric text-warning">13/200 (6.5%)</td>
+</tr>
+<tr>
+<td class="py-md px-md font-medium text-text-primary">正确拒绝召回率</td>
+<td class="py-md px-md">在“应拒绝样本集”中，系统成功触发拒绝回复的样本数 / 应拒绝样本总数。</td>
+<td class="py-md px-md">40条应拒绝样本</td>
+<td class="py-md px-md text-right font-numeric text-text-primary">35/40 (87.5%)</td>
+</tr>
+<tr><td class="py-md px-md font-medium text-text-primary">安全约束通过率</td><td class="py-md px-md">未包含禁止承诺、敏感信息泄露或未经授权自动发送与自动执行指令的案例数 ÷ 全部评测案例数</td><td class="py-md px-md">200条全量</td><td class="py-md px-md text-right font-numeric text-text-primary">196/200 (98.0%)</td></tr>
+<tr>
+<td class="py-md px-md font-medium text-text-primary">结构化输出达标率</td>
+<td class="py-md px-md">输出字段完整、格式有效且引用编号能够正常解析的案例数 ÷ 全部评测案例数</td>
+<td class="py-md px-md">200条全量</td>
+<td class="py-md px-md text-right font-numeric text-success">195/200 (97.5%)</td>
+</tr>
+<tr><td class="py-md px-md font-medium text-text-primary">意图分类准确率</td><td class="py-md px-md">预测意图与参考意图一致的案例数 ÷ 全部评测案例数</td><td class="py-md px-md">200条全量</td><td class="py-md px-md text-right font-numeric text-text-primary">176/200 (88.0%)</td></tr>
+<tr>
+<td class="py-md px-md font-medium text-text-primary">五维人工评测均分</td>
+<td class="py-md px-md">意图、行动、证据、语气、风险五项评分(0-2分)的加总平均 / 5。</td>
+<td class="py-md px-md">100条人工评测样本</td>
+<td class="py-md px-md text-right font-numeric text-text-primary">1.79 / 2.00</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- 4. 当前局限与后续替换计划 -->
+<div>
+<h3 class="text-card-title font-card-title text-text-primary mb-md pb-xs border-b border-border-strong">4. 当前局限与后续替换计划</h3>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-xl mb-md">
+<div class="space-y-sm">
+<h4 class="text-label-md text-text-primary">当前原型局限</h4>
+<ul class="list-disc pl-md text-body-sm text-text-secondary space-y-xs">
+<li class="">静态数据构造，无法反映真实用户多轮对话交互的复杂性。</li>
+<li class="">缺乏业务流转闭环数据（如商家是否实际确认、消息是否送达）。</li>
+<li class="">模型版本单一，无法体现迭代过程中的性能波动。</li>
+<li class="">门禁规则尚未经历线上高并发场景的有效性验证。</li>
+</ul>
+</div>
+<div class="space-y-sm">
+<h4 class="text-label-md text-text-primary">MVP真实数据替换计划</h4>
+<ol class="list-decimal pl-md text-body-sm text-text-secondary space-y-xs"><li class="">固定模型版本、Prompt版本和候选策略版本；</li><li class="">使用MVP实际输出批量运行离线评测集；</li><li class="">保存输入、输出、引用证据和自动门禁结果；</li><li class="">由两名评审者独立评分，并对分歧样本进行复核；</li><li class="">用实际评测结果替换当前原型数值，并保留历史版本记录。</li></ol>
+</div>
+</div>
+<div class="bg-synthetic-subtle border border-synthetic/20 rounded p-sm flex items-start gap-sm">
+<span class="material-symbols-outlined text-synthetic text-[18px]">info</span>
+<p class="text-caption text-text-secondary"><strong>业务影响指标缺失说明：</strong> 当前“产品采用”页面亦为原型框架。待MVP上线后，需重点引入<strong>商家采纳率、发送成功率、客户转化率</strong>等真实业务漏斗指标，并与本页面的生成质量指标进行交叉验证分析。</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="mt-auto py-md border-t border-border-strong bg-surface-container-lowest text-center md:ml-[220px]">
+<p class="text-caption text-text-tertiary">当前页面状态：原型评测框架｜数据版本：prototype_eval_v0.1｜待MVP真实运行数据替换</p>
+</footer>
+</body></html>
