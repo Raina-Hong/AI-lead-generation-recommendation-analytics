@@ -1,6 +1,6 @@
 import type { ActionDraft, DecisionId, DraftId, SellerDecision } from "@/domain/contracts";
 
-const repositoryVersion = "v1";
+const repositoryVersion = "v2";
 
 function draftKey(draftId: DraftId) {
   return `sgc:batch4:${repositoryVersion}:draft:${draftId}`;

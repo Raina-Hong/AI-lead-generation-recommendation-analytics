@@ -10,6 +10,9 @@ import { Badge, ButtonLink } from "@/components/ui";
 import { clearActionDraft, createLocalDecisionId, loadActionDraft, loadSellerDecision, saveActionDraft, saveSellerDecision } from "@/data/action-local-repository";
 import { validateActionDraft, type ActionValidatorContext } from "@/domain/action-validator";
 import { createReadyActionDraft, generateSyntheticActionDraft, type SyntheticActionScenario } from "@/domain/mock-action-generator";
+import { ACTION_DRAFT_SCHEMA_VERSION } from "@/domain/action-output-schema";
+import { ACTION_VALIDATOR_VERSION } from "@/domain/action-validator";
+import type { TrustedActionContext } from "@/domain/action-context";
 import type {
   ActionDraft,
   AllowedActionSet,
@@ -62,10 +65,6 @@ const stageLabels: Record<LeadTask["stage"], string> = {
   inquiry: "咨询",
 };
 
-function delay(ms: number) {
-  return new Promise((resolve) => window.setTimeout(resolve, ms));
-}
-
 function formatLocalTime(value: string) {
   return new Date(value).toLocaleString("zh-CN", { hour12: false });
 }
@@ -81,6 +80,7 @@ export function ActionReviewWorkspace({
   evidence,
   returnTo,
   readyDraft,
+  trustedContext,
 }: {
   customerId: CustomerId;
   lead: LeadTask;
@@ -92,6 +92,7 @@ export function ActionReviewWorkspace({
   evidence: Evidence[];
   returnTo: string;
   readyDraft: ActionDraft;
+  trustedContext: TrustedActionContext | null;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -109,24 +110,29 @@ export function ActionReviewWorkspace({
   const [deferAt, setDeferAt] = useState("");
   const [decisionError, setDecisionError] = useState("");
 
-  const validatorContext = useMemo<ActionValidatorContext>(() => ({
+  const validatorContext = useMemo<ActionValidatorContext | null>(() => trustedContext ? ({
+    customerId,
+    selectedProductId: trustedContext.product.productId,
     recommendationSet,
-    evidence,
+    evidence: trustedContext.evidence,
     cutoffTime: lead.cutoffTime,
     allowedActionSet,
     primaryIntent: intent.primaryIntent,
-  }), [allowedActionSet, evidence, intent.primaryIntent, lead.cutoffTime, recommendationSet]);
+    serviceRisk: lead.serviceRisk ?? false,
+  }) : null, [allowedActionSet, customerId, intent.primaryIntent, lead.cutoffTime, lead.serviceRisk, recommendationSet, trustedContext]);
 
   useEffect(() => {
     const restoreTimer = window.setTimeout(() => {
       const storedDraft = loadActionDraft(readyDraft.draftId);
       const storedDecision = loadSellerDecision(readyDraft.draftId);
-      if (storedDraft && storedDraft.customerId === customerId && storedDraft.selectedProductId === selectedProduct?.productId) setDraft(storedDraft);
-      if (storedDecision && storedDecision.customerId === customerId) setDecision(storedDecision);
+      const draftMatches = storedDraft && storedDraft.customerId === customerId && storedDraft.selectedProductId === selectedProduct?.productId;
+      setDraft(draftMatches ? storedDraft : readyDraft);
+      if (draftMatches && storedDecision && storedDecision.customerId === customerId && storedDecision.selectedProductId === selectedProduct?.productId) setDecision(storedDecision);
+      else setDecision(null);
       setHydrated(true);
     }, 0);
     return () => window.clearTimeout(restoreTimer);
-  }, [customerId, readyDraft.draftId, selectedProduct?.productId]);
+  }, [customerId, readyDraft, selectedProduct?.productId]);
 
   function updateHref(changes: Record<string, string | null>) {
     const next = new URLSearchParams(searchParams.toString());
@@ -146,7 +152,7 @@ export function ActionReviewWorkspace({
   }
 
   const previewDraft = useMemo(() => {
-    if (!selectedProduct || !testState || testState === "generating" || testState === "ready") return null;
+    if (!selectedProduct || !trustedContext || !validatorContext || !testState || testState === "generating" || testState === "ready") return null;
     const scenario: SyntheticActionScenario = testState === "validation_failed"
       ? "validation_failed"
       : testState === "abstained"
@@ -156,36 +162,79 @@ export function ActionReviewWorkspace({
           : testState === "generated_validated"
             ? "generated_validated"
             : "normal";
-    const generated = generateSyntheticActionDraft({ customerId, selectedProductId: selectedProduct.productId, scenario, validatorContext });
+    const generated = generateSyntheticActionDraft({ context: trustedContext, scenario, validatorContext });
     return testState === "decided" ? { ...generated, status: "decided" as const } : generated;
-  }, [customerId, selectedProduct, testState, validatorContext]);
+  }, [selectedProduct, testState, trustedContext, validatorContext]);
 
-  const activeDraft = previewDraft ?? (testState === "ready" && selectedProduct ? createReadyActionDraft(customerId, selectedProduct.productId) : draft);
+  const activeDraft = previewDraft ?? (testState === "ready" && trustedContext ? createReadyActionDraft(trustedContext) : draft);
   const showGenerating = isGenerating || testState === "generating";
   const activeGenerationPhase = testState === "generating" ? 2 : generationPhase;
   const isReadOnlyPreview = Boolean(testState && testState !== "ready");
 
   async function handleGenerate() {
-    if (!selectedProduct || isGenerating) return;
+    if (!selectedProduct || !trustedContext || !validatorContext || isGenerating) return;
     setDecisionError("");
+    clearActionDraft(readyDraft.draftId);
+    setDecision(null);
+    setDraft(createReadyActionDraft(trustedContext, new Date().toISOString()));
     setIsGenerating(true);
     setGenerationPhase(1);
-    await delay(350);
-    setGenerationPhase(2);
-    await delay(350);
-    setGenerationPhase(3);
-    await delay(350);
-    const generated = generateSyntheticActionDraft({ customerId, selectedProductId: selectedProduct.productId, scenario: "normal", validatorContext });
-    saveActionDraft(generated);
-    setDraft(generated);
-    setDecision(null);
-    setIsGenerating(false);
-    setGenerationPhase(0);
-    router.replace(updateHref({ testState: null, draftId: generated.draftId, evidenceId: null }), { scroll: false });
+    try {
+      setGenerationPhase(2);
+      const response = await fetch("/api/actions/generate", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ customerId, selectedProductId: selectedProduct.productId }),
+      });
+      const payload = await response.json() as { draft?: ActionDraft; error?: { message?: string } | null };
+      setGenerationPhase(3);
+      if (!payload.draft) throw new Error(payload.error?.message ?? "生成接口没有返回安全草稿。");
+      saveActionDraft(payload.draft);
+      setDraft(payload.draft);
+      if (!response.ok) setDecisionError(payload.error?.message ?? "真实 AI 生成失败，已进入安全回退。");
+      router.replace(updateHref({ testState: null, draftId: payload.draft.draftId, evidenceId: null }), { scroll: false });
+    } catch {
+      const generatedAt = new Date().toISOString();
+      const ready = createReadyActionDraft(trustedContext, generatedAt);
+      const fallbackContent = { objective: "生成请求失败，转由人工处理", actionType: null, suggestedChannel: null, messageSubject: "", messageBody: "" } as const;
+      const fallback: ActionDraft = {
+        ...ready,
+        ...fallbackContent,
+        status: "fallback",
+        originalDraft: fallbackContent,
+        evidenceIds: trustedContext.allowedEvidenceIds,
+        abstain: true,
+        abstainReason: "浏览器无法完成服务端生成请求。",
+        riskFlags: ["generation_request_failed", "manual_handling_required"],
+        warnings: ["未展示或保留上一次成功文案；请重试、返回推荐或人工处理。"],
+        schemaVersion: ACTION_DRAFT_SCHEMA_VERSION,
+        generationMetadata: {
+          source: "fallback",
+          model: "unknown",
+          promptVersion: "request-not-completed",
+          validatorVersion: ACTION_VALIDATOR_VERSION,
+          schemaVersion: ACTION_DRAFT_SCHEMA_VERSION,
+          latencyMs: null,
+          tokenUsage: null,
+          generatedAt,
+          realModelCall: false,
+          errorType: "generation_request_failed",
+        },
+        synthetic: false,
+        offline: true,
+        gptCalled: false,
+      };
+      saveActionDraft(fallback);
+      setDraft(fallback);
+      setDecisionError("真实 AI 生成请求失败，已安全回退且没有可发送文案。");
+    } finally {
+      setIsGenerating(false);
+      setGenerationPhase(0);
+    }
   }
 
   function updateEditedDraft(field: "messageSubject" | "messageBody", value: string) {
-    if (isReadOnlyPreview) return;
+    if (isReadOnlyPreview || !validatorContext) return;
     setDraft((current) => {
       const editedDraft = { ...(current.editedDraft ?? current.originalDraft), [field]: value };
       const unchanged = editedDraft.messageSubject === current.originalDraft.messageSubject && editedDraft.messageBody === current.originalDraft.messageBody;
@@ -206,7 +255,7 @@ export function ActionReviewWorkspace({
   }
 
   function restoreOriginalDraft() {
-    if (isReadOnlyPreview) return;
+    if (isReadOnlyPreview || !validatorContext) return;
     setDraft((current) => {
       const restored: ActionDraft = {
         ...current,
@@ -227,6 +276,7 @@ export function ActionReviewWorkspace({
       decisionId: createLocalDecisionId(customerId),
       sellerId: allowedActionSet.sellerId,
       customerId,
+      selectedProductId: draft.selectedProductId ?? selectedProduct!.productId,
       draftId: draft.draftId,
       decision: type,
       status,
@@ -236,6 +286,7 @@ export function ActionReviewWorkspace({
       reviewAt,
       decidedAt: now,
       selectedChannel: null,
+      scheduleMode: null,
       scheduledFor: null,
       confirmationItems: [],
       savedAt: status === "saved" ? now : undefined,
@@ -245,7 +296,12 @@ export function ActionReviewWorkspace({
   }
 
   function enterConfirmation() {
-    if (!draft.validationResult.valid || draft.abstain || draft.status === "validation_failed" || draft.status === "fallback") {
+    if (!validatorContext) return;
+    const freshValidation = validateActionDraft(draft, validatorContext);
+    const freshlyValidated = { ...draft, validationResult: freshValidation };
+    saveActionDraft(freshlyValidated);
+    setDraft(freshlyValidated);
+    if (!freshValidation.valid || draft.abstain || draft.status === "validation_failed" || draft.status === "fallback") {
       setDecisionError("Validator 未通过或系统已安全拒绝，不能进入确认页。");
       return;
     }
@@ -259,7 +315,7 @@ export function ActionReviewWorkspace({
       return;
     }
     const nextDecision = buildDecision(edited ? "edited_and_approved" : "approved", reviewNote.trim() || undefined);
-    const confirmingDraft = { ...draft, status: "confirming" as const };
+    const confirmingDraft = { ...freshlyValidated, status: "confirming" as const };
     saveActionDraft(confirmingDraft);
     saveSellerDecision(nextDecision);
     setDraft(confirmingDraft);
@@ -289,6 +345,10 @@ export function ActionReviewWorkspace({
       return;
     }
     const reviewAt = new Date(deferAt).toISOString();
+    if (new Date(reviewAt).getTime() <= Date.now()) {
+      setDecisionError("后续审核时间必须晚于当前时间。");
+      return;
+    }
     const nextDecision = buildDecision("deferred", reviewNote.trim() || "等待后续人工复核", reviewAt, "saved");
     const decidedDraft = { ...draft, status: "decided" as const };
     saveActionDraft(decidedDraft);
@@ -334,8 +394,8 @@ export function ActionReviewWorkspace({
         <section className="mb-5 rounded-xl border border-synthetic/15 bg-synthetic-subtle p-4" aria-labelledby="p4-test-entry-title">
           <div className="flex flex-col justify-between gap-3 xl:flex-row xl:items-center">
             <div>
-              <div className="flex flex-wrap items-center gap-2"><h2 id="p4-test-entry-title" className="font-semibold text-synthetic">P4 本地 Mock 状态测试</h2><Badge tone="synthetic">不代表真实线上状态</Badge></div>
-              <p className="mt-1 text-xs text-text-secondary">正常生成后可继续测试直接批准、修改后批准、拒绝和暂缓；确认页可测试保存成功。</p>
+              <div className="flex flex-wrap items-center gap-2"><h2 id="p4-test-entry-title" className="font-semibold text-synthetic">P4 Synthetic Demo/Test State</h2><Badge tone="synthetic">仅显式测试入口</Badge></div>
+              <p className="mt-1 text-xs text-text-secondary">下列状态使用本地 Synthetic 生成器；页面主“生成行动草稿”按钮始终调用真实服务端接口。</p>
             </div>
             <div className="flex flex-wrap gap-2">
               {testStates.map((item) => (
@@ -350,9 +410,9 @@ export function ActionReviewWorkspace({
 
         {showGenerating ? (
           <section role="status" aria-live="polite" aria-busy="true" className="card p-6" data-action-state="generating">
-            <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-lg font-bold">正在生成本地 Synthetic Mock 草稿</h2><p className="mt-1 text-sm text-text-secondary">没有网络请求，也没有调用 GPT。</p></div><ActionProvenanceBadges /></div>
+            <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-lg font-bold">正在通过服务端生成行动草稿</h2><p className="mt-1 text-sm text-text-secondary">服务端重建可信上下文，调用 OpenAI Structured Outputs，并运行确定性 Validator。</p></div><ActionProvenanceBadges draft={activeDraft} /></div>
             <ol className="mt-6 grid gap-3 md:grid-cols-3">
-              {["获取并核对截止时间前证据", "组装固定结构化草稿", "运行确定性 Validator"].map((label, index) => {
+              {["服务端重建可信上下文", "OpenAI Structured Outputs 生成", "运行确定性 Validator"].map((label, index) => {
                 const step = index + 1;
                 const done = activeGenerationPhase > step;
                 const active = activeGenerationPhase === step;
@@ -366,9 +426,9 @@ export function ActionReviewWorkspace({
           <section className="card p-8 text-center" data-action-state="ready">
             <span aria-hidden className="mx-auto flex size-14 items-center justify-center rounded-full bg-primary-subtle text-2xl text-primary">✦</span>
             <h2 className="mt-4 text-lg font-bold">等待生成行动草稿</h2>
-            <p className="mx-auto mt-2 max-w-2xl text-sm leading-6 text-text-secondary">本地生成器将读取已确认商品、允许动作和截止时间前证据，输出固定 Schema，再由 TypeScript Validator 校验。不会调用 GPT 或外部系统。</p>
-            <div className="mt-4 flex justify-center"><ActionProvenanceBadges /></div>
-            <button type="button" onClick={handleGenerate} data-generate-action className="mt-6 rounded-lg bg-primary px-5 py-2.5 font-semibold text-white hover:bg-primary-hover">生成 Synthetic Mock 建议</button>
+            <p className="mx-auto mt-2 max-w-2xl text-sm leading-6 text-text-secondary">浏览器只提交 Customer ID 与 Product ID；服务端从可信数据重建商品、Evidence、权限与版本上下文，再调用 OpenAI。生成结果绝不会自动发送。</p>
+            <div className="mt-4 flex justify-center"><ActionProvenanceBadges draft={activeDraft} /></div>
+            <button type="button" onClick={handleGenerate} disabled={isGenerating} data-generate-action className="mt-6 rounded-lg bg-primary px-5 py-2.5 font-semibold text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50">生成行动草稿</button>
           </section>
         ) : null}
 
@@ -378,7 +438,7 @@ export function ActionReviewWorkspace({
               <Badge tone="danger">Validation Failed</Badge>
               <h2 className="mt-4 text-xl font-bold">危险草稿已被隐藏</h2>
               <p className="mt-2 text-sm leading-6 text-text-secondary">确定性规则发现未经批准的优惠、库存或配送承诺。该内容不会展示给审核者，也不能进入确认页面。</p>
-              <p className="mt-4 rounded-lg bg-surface p-3 text-xs text-text-tertiary">本地测试状态：未调用 GPT；没有自动修复或发送任何内容。</p>
+              <p className="mt-4 rounded-lg bg-surface p-3 text-xs text-text-tertiary">危险文案被隔离，不允许确认，也不会自动修复后直接通过。</p>
             </section>
             <ValidatorChecklist validationResult={activeDraft.validationResult} />
           </div>
@@ -401,7 +461,8 @@ export function ActionReviewWorkspace({
             <section role="alert" className="card border-warning/20 p-6">
               <Badge tone="warning">Fallback / Error</Badge>
               <h2 className="mt-4 text-xl font-bold">已进入安全人工回退</h2>
-              <p className="mt-2 text-sm leading-6 text-text-secondary">Synthetic Mock 生成器异常。页面只保留客户、商品、证据和允许动作，不输出客户文案，也不会强制进入转化。</p>
+              <p className="mt-2 text-sm leading-6 text-text-secondary">真实生成未安全完成。页面只保留客户、商品、证据和允许动作，不输出客户文案，也不能进入批准确认。</p>
+              <button type="button" onClick={handleGenerate} className="mr-2 mt-4 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white">重新生成</button>
               <ButtonLink href={p3Href} variant="secondary">返回商品推荐</ButtonLink>
             </section>
             <ValidatorChecklist validationResult={activeDraft.validationResult} />
@@ -413,7 +474,7 @@ export function ActionReviewWorkspace({
             <div className="grid gap-5 xl:grid-cols-[1.45fr_0.75fr]">
               <div className="space-y-5">
                 <section className="card overflow-hidden" aria-labelledby="action-overview-title">
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4"><div><h2 id="action-overview-title" className="font-semibold">建议行动概览</h2><p className="mt-1 text-xs text-text-tertiary">结构化字段均来自固定 Synthetic Mock。</p></div><ActionProvenanceBadges /></div>
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4"><div><h2 id="action-overview-title" className="font-semibold">建议行动概览</h2><p className="mt-1 text-xs text-text-tertiary">结构化字段来自当前草稿真实 provenance，并已独立校验。</p></div><ActionProvenanceBadges draft={activeDraft} /></div>
                   <dl className="grid gap-4 p-5 sm:grid-cols-2 xl:grid-cols-4">
                     <div><dt className="text-xs text-text-tertiary">行动类型</dt><dd className="mt-1 font-semibold">{activeDraft.actionType ?? "无转化行动"}</dd></div>
                     <div><dt className="text-xs text-text-tertiary">目标</dt><dd className="mt-1 text-sm">{activeDraft.objective}</dd></div>
@@ -424,7 +485,7 @@ export function ActionReviewWorkspace({
                 </section>
 
                 <section className="card overflow-hidden" aria-labelledby="message-draft-title">
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4"><div><h2 id="message-draft-title" className="font-semibold">客户跟进消息草稿</h2><p className="mt-1 text-xs text-text-tertiary">原稿不可覆盖；人工修改单独保存。</p></div><Badge tone={activeDraft.editedDraft ? "warning" : "synthetic"}>{activeDraft.editedDraft ? "人工修改版本" : "Synthetic Mock 原稿"}</Badge></div>
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4"><div><h2 id="message-draft-title" className="font-semibold">客户跟进消息草稿</h2><p className="mt-1 text-xs text-text-tertiary">原稿不可覆盖；人工修改单独保存。</p></div><Badge tone={activeDraft.editedDraft ? "warning" : activeDraft.synthetic ? "synthetic" : "neutral"}>{activeDraft.editedDraft ? "人工修改版本" : activeDraft.synthetic ? "Synthetic Mock 原稿" : "OpenAI 原稿"}</Badge></div>
                   <div className="space-y-4 p-5">
                     <label className="block text-sm font-semibold">消息主题<input aria-label="消息主题" value={editorContent.messageSubject} disabled={isReadOnlyPreview || activeDraft.status === "decided"} onChange={(event) => updateEditedDraft("messageSubject", event.target.value)} className="mt-2 w-full rounded-lg border border-border-strong bg-surface px-3 py-2 font-normal disabled:bg-surface-muted" /></label>
                     <label className="block text-sm font-semibold">消息正文<textarea aria-label="消息正文" value={editorContent.messageBody} disabled={isReadOnlyPreview || activeDraft.status === "decided"} onChange={(event) => updateEditedDraft("messageBody", event.target.value)} rows={6} className="mt-2 w-full resize-y rounded-lg border border-border-strong bg-surface p-3 font-normal leading-6 disabled:bg-surface-muted" /></label>
@@ -445,7 +506,7 @@ export function ActionReviewWorkspace({
 
               <aside className="space-y-5">
                 <ValidatorChecklist validationResult={activeDraft.validationResult} />
-                <section className="card p-5" aria-labelledby="safety-boundary-title"><h2 id="safety-boundary-title" className="font-semibold">工作边界与安全检查</h2><ul className="mt-4 space-y-3 text-sm"><li className="flex gap-2 text-success"><span>✓</span><span>使用人工确认商品 {selectedProduct.productId}</span></li><li className="flex gap-2 text-success"><span>✓</span><span>Evidence ID 可追溯且早于截止时间</span></li><li className="flex gap-2 text-success"><span>✓</span><span>未调用 GPT 或外部系统</span></li><li className="flex gap-2 text-warning"><span>!</span><span>触达渠道和发送时间必须人工选择</span></li><li className="flex gap-2 text-danger"><span>×</span><span>禁止自动发送、优惠创建和外部执行</span></li></ul></section>
+                <section className="card p-5" aria-labelledby="safety-boundary-title"><h2 id="safety-boundary-title" className="font-semibold">工作边界与安全检查</h2><ul className="mt-4 space-y-3 text-sm"><li className="flex gap-2 text-success"><span>✓</span><span>使用人工确认商品 {selectedProduct.productId}</span></li><li className="flex gap-2 text-success"><span>✓</span><span>Evidence ID 可追溯且未越过截止时间</span></li><li className="flex gap-2 text-success"><span>✓</span><span>{activeDraft.gptCalled ? `OpenAI 模型：${activeDraft.modelVersion}` : "当前状态未调用 OpenAI"}</span></li><li className="flex gap-2 text-warning"><span>!</span><span>触达渠道和发送时间必须人工选择</span></li><li className="flex gap-2 text-danger"><span>×</span><span>禁止自动发送、优惠创建和外部执行</span></li></ul></section>
                 <DraftVersionSummary draft={activeDraft} />
               </aside>
             </div>
@@ -469,8 +530,8 @@ export function ActionReviewWorkspace({
                       <label htmlFor="action-review-at">后续审核时间</label>
                       <input id="action-review-at" type="datetime-local" value={deferAt} onInput={(event) => setDeferAt(event.currentTarget.value)} onChange={(event) => setDeferAt(event.target.value)} aria-label="后续审核时间" className="mt-1 w-full rounded-lg border border-border-strong px-3 py-2 text-sm font-normal text-text-primary" />
                       <div className="mt-2 flex flex-wrap gap-2" aria-label="本地 Mock 快捷时间">
-                        <button type="button" onClick={() => { setDeferAt("2026-08-10T10:00"); setDecisionError(""); }} className="rounded-md border border-border px-2 py-1 text-[11px] font-semibold text-text-secondary hover:bg-surface-muted">选择 8 月 10 日 10:00</button>
-                        <button type="button" onClick={() => { setDeferAt("2026-08-12T14:00"); setDecisionError(""); }} className="rounded-md border border-border px-2 py-1 text-[11px] font-semibold text-text-secondary hover:bg-surface-muted">选择 8 月 12 日 14:00</button>
+                        <button type="button" onClick={() => { const next = new Date(Date.now() + 24 * 60 * 60 * 1000); setDeferAt(next.toISOString().slice(0, 16)); setDecisionError(""); }} className="rounded-md border border-border px-2 py-1 text-[11px] font-semibold text-text-secondary hover:bg-surface-muted">24 小时后</button>
+                        <button type="button" onClick={() => { const next = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000); setDeferAt(next.toISOString().slice(0, 16)); setDecisionError(""); }} className="rounded-md border border-border px-2 py-1 text-[11px] font-semibold text-text-secondary hover:bg-surface-muted">3 天后</button>
                       </div>
                     </div>
                   </div>
@@ -487,7 +548,7 @@ export function ActionReviewWorkspace({
         ) : null}
 
         <div className="mt-5 rounded-xl border border-synthetic/15 bg-synthetic-subtle p-4 text-xs leading-5 text-text-secondary">
-          <strong className="text-synthetic">执行边界：</strong> 本页没有消息发送、优惠创建、数据库写入或外部业务调用能力。所有草稿、审核与 Decision Log 仅保存在当前浏览器的本地 Mock Repository。
+          <strong className="text-synthetic">执行边界：</strong> OpenAI 仅生成待审核草稿。本页没有消息发送、优惠创建或外部业务执行能力；草稿、审核与 Decision Log 仍只保存在当前浏览器。
         </div>
       </div>
 

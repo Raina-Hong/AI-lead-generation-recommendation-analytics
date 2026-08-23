@@ -13,6 +13,7 @@ import type {
   SellerGrowthCopilotMockContract,
 } from "@/domain/contracts";
 import { createReadyActionDraft } from "@/domain/mock-action-generator";
+import { buildTrustedActionContextFromData } from "@/domain/action-context";
 
 export const demoCustomerId = "C-1048" as const;
 export const demoCutoffTime = "2026-08-05T09:00:00+10:00";
@@ -737,6 +738,7 @@ export const recommendationSets = [
 
 export const allowedActionSets = [
   {
+    version: "allowed-actions-v0.2",
     sellerId: "seller_demo_01",
     customerId: demoCustomerId,
     actions: ["send_value_message", "highlight_product_fit", "defer_and_monitor"],
@@ -747,7 +749,17 @@ export const allowedActionSets = [
   },
 ] satisfies AllowedActionSet[];
 
-export const actionDrafts = [createReadyActionDraft(demoCustomerId, "SKU-2841")] satisfies ActionDraft[];
+const defaultActionContext = buildTrustedActionContextFromData({
+  customerId: demoCustomerId,
+  selectedProductId: "SKU-2841",
+  leads: leadTasks,
+  intents: intentResults,
+  recommendationSets,
+  evidence,
+  allowedActionSets,
+});
+
+export const actionDrafts = [createReadyActionDraft(defaultActionContext)] satisfies ActionDraft[];
 
 export const evaluationCases = [
   {

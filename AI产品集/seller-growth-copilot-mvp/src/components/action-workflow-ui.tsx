@@ -1,13 +1,19 @@
 import { Badge } from "@/components/ui";
 import type { ActionDraft, ActionValidationResult, RecommendationCandidate } from "@/domain/contracts";
 
-export function ActionProvenanceBadges() {
+export function ActionProvenanceBadges({ draft }: { draft: ActionDraft }) {
+  const sourceLabel = draft.generationMetadata.source === "openai"
+    ? "OpenAI 实际生成"
+    : draft.generationMetadata.source === "fallback"
+      ? "安全 Fallback"
+      : "Synthetic Mock";
   return (
     <div className="flex flex-wrap gap-2" aria-label="生成来源">
-      <Badge tone="synthetic">Synthetic Mock</Badge>
-      <Badge tone="synthetic">Offline</Badge>
-      <Badge tone="neutral">未调用 GPT</Badge>
+      <Badge tone={draft.generationMetadata.source === "synthetic_mock" ? "synthetic" : draft.generationMetadata.source === "fallback" ? "warning" : "neutral"}>{sourceLabel}</Badge>
+      <Badge tone="neutral">{draft.modelVersion}</Badge>
+      <Badge tone={draft.gptCalled ? "success" : "neutral"}>{draft.gptCalled ? "已调用模型" : "未调用模型"}</Badge>
       <Badge tone="warning">必须人工审核</Badge>
+      <Badge tone="neutral">尚未发送</Badge>
     </div>
   );
 }
@@ -92,8 +98,12 @@ export function DraftVersionSummary({ draft }: { draft: ActionDraft }) {
       <dl className="mt-4 grid grid-cols-[112px_1fr] gap-x-3 gap-y-2 text-xs">
         <dt className="text-text-tertiary">Draft ID</dt><dd className="numeric break-all text-right">{draft.draftId}</dd>
         <dt className="text-text-tertiary">草稿状态</dt><dd className="text-right font-semibold">{draft.status}</dd>
-        <dt className="text-text-tertiary">生成方式</dt><dd className="text-right">Synthetic Mock / Offline</dd>
-        <dt className="text-text-tertiary">GPT 调用</dt><dd className="text-right font-semibold text-success">未调用</dd>
+        <dt className="text-text-tertiary">生成方式</dt><dd className="text-right">{draft.generationMetadata.source}</dd>
+        <dt className="text-text-tertiary">模型</dt><dd className="numeric break-all text-right">{draft.generationMetadata.model}</dd>
+        <dt className="text-text-tertiary">Prompt 版本</dt><dd className="numeric break-all text-right">{draft.promptVersion}</dd>
+        <dt className="text-text-tertiary">Validator</dt><dd className="numeric break-all text-right">{draft.validationResult.validatorVersion}</dd>
+        <dt className="text-text-tertiary">生成时间</dt><dd className="numeric break-all text-right">{draft.generatedAt}</dd>
+        <dt className="text-text-tertiary">模型调用</dt><dd className="text-right font-semibold">{draft.gptCalled ? "已调用" : "未调用"}</dd>
         <dt className="text-text-tertiary">生成器版本</dt><dd className="numeric break-all text-right">{draft.generatorVersion}</dd>
         <dt className="text-text-tertiary">人工修改</dt><dd className="text-right">{draft.editedDraft ? "已保留修改版本" : "暂无"}</dd>
       </dl>

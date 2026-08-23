@@ -5,6 +5,8 @@ import { ActionReviewWorkspace } from "@/components/action-review-workspace";
 import { PageLoading } from "@/components/page-states";
 import { Breadcrumbs, ButtonLink, PageHeader, ScopeBanner, TaskFlow } from "@/components/ui";
 import { actionDrafts, allowedActionSets, evidence, intentResults, leadScores, leadTasks, recommendationSets } from "@/data/mock-data";
+import { createReadyActionDraft } from "@/domain/mock-action-generator";
+import { buildTrustedActionContext } from "@/server/trusted-action-context";
 
 export const metadata: Metadata = { title: "AI 行动审核" };
 
@@ -38,6 +40,8 @@ export default async function ActionPage({ params, searchParams }: PageProps<"/l
   const redundantCustomerId = typeof query.customerId === "string" ? query.customerId : null;
   const customerStateMatches = redundantCustomerId === null || redundantCustomerId === customerId;
   const selectedProduct = customerStateMatches ? recommendationSet.candidates.find((item) => item.productId === selectedProductId) ?? null : null;
+  const trustedContext = selectedProduct ? buildTrustedActionContext(lead.customerId, selectedProduct.productId) : null;
+  const initialDraft = trustedContext ? createReadyActionDraft(trustedContext) : readyDraft;
   const p3Params = new URLSearchParams({ returnTo });
   if (selectedProduct) p3Params.set("selectedProduct", selectedProduct.productId);
   const p3Href = `/leads/${customerId}/recommendations?${p3Params.toString()}`;
@@ -52,7 +56,7 @@ export default async function ActionPage({ params, searchParams }: PageProps<"/l
       />
       <TaskFlow customerId={customerId} current={3} lockConfirmation />
       <ScopeBanner>
-        <strong className="text-text-primary">MVP Batch 4：</strong> 使用类型安全的 Synthetic Mock / Offline 生成器和 TypeScript Validator；未调用 GPT，不连接数据库，不发送消息，不创建优惠。
+        <strong className="text-text-primary">MVP Batch 4：</strong> 主生成流程通过服务端 OpenAI Responses API；Synthetic Mock 只保留在显式 Demo/Test State。所有结果仍需确定性校验和人工审核。
       </ScopeBanner>
 
       <Suspense fallback={<PageLoading label="正在恢复本地 Mock 行动草稿" />}>
@@ -66,7 +70,8 @@ export default async function ActionPage({ params, searchParams }: PageProps<"/l
           allowedActionSet={allowedActionSet}
           evidence={evidence}
           returnTo={returnTo}
-          readyDraft={readyDraft}
+          readyDraft={initialDraft}
+          trustedContext={trustedContext}
         />
       </Suspense>
     </div>

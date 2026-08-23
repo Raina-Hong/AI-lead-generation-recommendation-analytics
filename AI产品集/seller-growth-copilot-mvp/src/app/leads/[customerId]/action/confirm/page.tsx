@@ -63,6 +63,7 @@ export default async function ActionConfirmPage({ params, searchParams }: PagePr
           intent={intent}
           leadScore={leadScore}
           product={product}
+          recommendationSet={recommendationSet}
           allowedActionSet={allowedActionSet}
           evidence={evidence}
           returnTo={returnTo}

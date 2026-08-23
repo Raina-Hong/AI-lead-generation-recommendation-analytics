@@ -220,6 +220,7 @@ export type AllowedAction =
   | "no_marketing_action";
 
 export interface AllowedActionSet {
+  version: string;
   sellerId: SellerId;
   customerId: CustomerId;
   actions: AllowedAction[];
@@ -248,11 +249,15 @@ export interface ActionRationale {
 
 export type ActionValidationRuleKey =
   | "selected_product"
+  | "context_freshness"
   | "evidence_exists"
   | "evidence_before_cutoff"
   | "offer_allowed"
   | "offer_claims"
   | "action_and_channel_allowed"
+  | "marketing_permission"
+  | "service_risk_gate"
+  | "prohibited_reason_compliance"
   | "prohibited_promises"
   | "human_review_required"
   | "confirmation_gate"
@@ -270,6 +275,7 @@ export interface ActionValidationResult {
   valid: boolean;
   checkedAt: ISODateTime;
   validatorVersion: string;
+  contextFingerprint: string;
   hardFailureCount: number;
   rules: ActionValidationRuleResult[];
 }
@@ -280,6 +286,34 @@ export interface ActionDraftContent {
   suggestedChannel: "in_app_draft" | null;
   messageSubject: string;
   messageBody: string;
+}
+
+export type ActionGenerationSource = "openai" | "synthetic_mock" | "fallback";
+
+export interface ActionDraftContextSnapshot {
+  customerId: CustomerId;
+  selectedProductId: ProductId;
+  recommendationVersion: string;
+  cutoffTime: ISODateTime;
+  allowedActionSetVersion: string;
+  evidenceIds: EvidenceId[];
+}
+
+export interface ActionGenerationMetadata {
+  source: ActionGenerationSource;
+  model: string;
+  promptVersion: string;
+  validatorVersion: string;
+  schemaVersion: string;
+  latencyMs: number | null;
+  tokenUsage: {
+    inputTokens: number;
+    outputTokens: number;
+    totalTokens: number;
+  } | null;
+  generatedAt: ISODateTime;
+  realModelCall: boolean;
+  errorType: string | null;
 }
 
 export interface ActionDraft {
@@ -310,9 +344,11 @@ export interface ActionDraft {
   promptVersion: string;
   modelVersion: string;
   schemaVersion: string;
-  synthetic: true;
-  offline: true;
-  gptCalled: false;
+  contextSnapshot: ActionDraftContextSnapshot;
+  generationMetadata: ActionGenerationMetadata;
+  synthetic: boolean;
+  offline: boolean;
+  gptCalled: boolean;
 }
 
 export type SellerDecisionType =
@@ -325,6 +361,7 @@ export interface SellerDecision {
   decisionId: DecisionId;
   sellerId: SellerId;
   customerId: CustomerId;
+  selectedProductId: ProductId;
   draftId: DraftId;
   decision: SellerDecisionType;
   status: "pending_confirmation" | "saved";
@@ -334,6 +371,7 @@ export interface SellerDecision {
   reviewAt?: ISODateTime;
   decidedAt: ISODateTime;
   selectedChannel: "in_app_draft" | null;
+  scheduleMode: "immediate_plan" | "later_plan" | null;
   scheduledFor: ISODateTime | null;
   confirmationItems: string[];
   savedAt?: ISODateTime;
