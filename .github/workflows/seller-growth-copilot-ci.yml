@@ -23,6 +23,7 @@ jobs:
       run:
         working-directory: "AI产品集/seller-growth-copilot-mvp"
     env:
+      ACTION_GENERATION_MODE: precomputed_demo
       OPENAI_API_KEY: ""
       OPENAI_MODEL: ""
 

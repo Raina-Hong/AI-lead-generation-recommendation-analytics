@@ -4,14 +4,16 @@ import type { ActionDraft, ActionValidationResult, RecommendationCandidate } fro
 export function ActionProvenanceBadges({ draft }: { draft: ActionDraft }) {
   const sourceLabel = draft.generationMetadata.source === "openai"
     ? "OpenAI 实际生成"
+    : draft.generationMetadata.source === "precomputed_demo"
+      ? "预生成演示内容"
     : draft.generationMetadata.source === "fallback"
       ? "安全 Fallback"
       : "Synthetic Mock";
   return (
     <div className="flex flex-wrap gap-2" aria-label="生成来源">
-      <Badge tone={draft.generationMetadata.source === "synthetic_mock" ? "synthetic" : draft.generationMetadata.source === "fallback" ? "warning" : "neutral"}>{sourceLabel}</Badge>
-      <Badge tone="neutral">{draft.modelVersion}</Badge>
-      <Badge tone={draft.gptCalled ? "success" : "neutral"}>{draft.gptCalled ? "已调用模型" : "未调用模型"}</Badge>
+      <Badge tone={draft.generationMetadata.source === "synthetic_mock" || draft.generationMetadata.source === "precomputed_demo" ? "synthetic" : draft.generationMetadata.source === "fallback" ? "warning" : "neutral"}>生成来源：{sourceLabel}</Badge>
+      {draft.gptCalled ? <Badge tone="neutral">模型：{draft.modelVersion}</Badge> : null}
+      <Badge tone={draft.gptCalled ? "success" : "neutral"}>实时模型调用：{draft.gptCalled ? "是" : "否"}</Badge>
       <Badge tone="warning">必须人工审核</Badge>
       <Badge tone="neutral">尚未发送</Badge>
     </div>
@@ -99,7 +101,7 @@ export function DraftVersionSummary({ draft }: { draft: ActionDraft }) {
         <dt className="text-text-tertiary">Draft ID</dt><dd className="numeric break-all text-right">{draft.draftId}</dd>
         <dt className="text-text-tertiary">草稿状态</dt><dd className="text-right font-semibold">{draft.status}</dd>
         <dt className="text-text-tertiary">生成方式</dt><dd className="text-right">{draft.generationMetadata.source}</dd>
-        <dt className="text-text-tertiary">模型</dt><dd className="numeric break-all text-right">{draft.generationMetadata.model}</dd>
+        <dt className="text-text-tertiary">模型</dt><dd className="numeric break-all text-right">{draft.gptCalled ? draft.generationMetadata.model : "不适用（未调用）"}</dd>
         <dt className="text-text-tertiary">Prompt 版本</dt><dd className="numeric break-all text-right">{draft.promptVersion}</dd>
         <dt className="text-text-tertiary">Validator</dt><dd className="numeric break-all text-right">{draft.validationResult.validatorVersion}</dd>
         <dt className="text-text-tertiary">生成时间</dt><dd className="numeric break-all text-right">{draft.generatedAt}</dd>

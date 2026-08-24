@@ -81,6 +81,7 @@ export function ActionReviewWorkspace({
   returnTo,
   readyDraft,
   trustedContext,
+  generationMode,
 }: {
   customerId: CustomerId;
   lead: LeadTask;
@@ -93,6 +94,7 @@ export function ActionReviewWorkspace({
   returnTo: string;
   readyDraft: ActionDraft;
   trustedContext: TrustedActionContext | null;
+  generationMode: "precomputed_demo" | "openai";
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -109,6 +111,10 @@ export function ActionReviewWorkspace({
   const [rejectionReason, setRejectionReason] = useState("");
   const [deferAt, setDeferAt] = useState("");
   const [decisionError, setDecisionError] = useState("");
+  const isPublicDemo = generationMode === "precomputed_demo";
+  const generationSteps = isPublicDemo
+    ? ["服务端重建可信上下文", "读取预生成演示模板", "运行确定性 Validator"]
+    : ["服务端重建可信上下文", "OpenAI Structured Outputs 生成", "运行确定性 Validator"];
 
   const validatorContext = useMemo<ActionValidatorContext | null>(() => trustedContext ? ({
     customerId,
@@ -191,7 +197,7 @@ export function ActionReviewWorkspace({
       if (!payload.draft) throw new Error(payload.error?.message ?? "生成接口没有返回安全草稿。");
       saveActionDraft(payload.draft);
       setDraft(payload.draft);
-      if (!response.ok) setDecisionError(payload.error?.message ?? "真实 AI 生成失败，已进入安全回退。");
+      if (!response.ok) setDecisionError(payload.error?.message ?? "行动草稿未安全生成，已进入安全回退。");
       router.replace(updateHref({ testState: null, draftId: payload.draft.draftId, evidenceId: null }), { scroll: false });
     } catch {
       const generatedAt = new Date().toISOString();
@@ -226,7 +232,7 @@ export function ActionReviewWorkspace({
       };
       saveActionDraft(fallback);
       setDraft(fallback);
-      setDecisionError("真实 AI 生成请求失败，已安全回退且没有可发送文案。");
+      setDecisionError("生成请求失败，已安全回退且没有可发送文案。");
     } finally {
       setIsGenerating(false);
       setGenerationPhase(0);
@@ -395,7 +401,7 @@ export function ActionReviewWorkspace({
           <div className="flex flex-col justify-between gap-3 xl:flex-row xl:items-center">
             <div>
               <div className="flex flex-wrap items-center gap-2"><h2 id="p4-test-entry-title" className="font-semibold text-synthetic">P4 Synthetic Demo/Test State</h2><Badge tone="synthetic">仅显式测试入口</Badge></div>
-              <p className="mt-1 text-xs text-text-secondary">下列状态使用本地 Synthetic 生成器；页面主“生成行动草稿”按钮始终调用真实服务端接口。</p>
+              <p className="mt-1 text-xs text-text-secondary">下列状态使用本地 Synthetic 状态生成器；主按钮始终调用服务端接口，并由服务器配置决定使用预生成 Demo 或 OpenAI。</p>
             </div>
             <div className="flex flex-wrap gap-2">
               {testStates.map((item) => (
@@ -410,9 +416,9 @@ export function ActionReviewWorkspace({
 
         {showGenerating ? (
           <section role="status" aria-live="polite" aria-busy="true" className="card p-6" data-action-state="generating">
-            <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-lg font-bold">正在通过服务端生成行动草稿</h2><p className="mt-1 text-sm text-text-secondary">服务端重建可信上下文，调用 OpenAI Structured Outputs，并运行确定性 Validator。</p></div><ActionProvenanceBadges draft={activeDraft} /></div>
+            <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-lg font-bold">正在通过服务端生成行动草稿</h2><p className="mt-1 text-sm text-text-secondary">{isPublicDemo ? "服务端重建可信上下文，读取预生成演示内容，并运行确定性 Validator；不会调用实时模型。" : "服务端重建可信上下文，调用 OpenAI Structured Outputs，并运行确定性 Validator。"}</p></div><ActionProvenanceBadges draft={activeDraft} /></div>
             <ol className="mt-6 grid gap-3 md:grid-cols-3">
-              {["服务端重建可信上下文", "OpenAI Structured Outputs 生成", "运行确定性 Validator"].map((label, index) => {
+              {generationSteps.map((label, index) => {
                 const step = index + 1;
                 const done = activeGenerationPhase > step;
                 const active = activeGenerationPhase === step;
@@ -426,7 +432,7 @@ export function ActionReviewWorkspace({
           <section className="card p-8 text-center" data-action-state="ready">
             <span aria-hidden className="mx-auto flex size-14 items-center justify-center rounded-full bg-primary-subtle text-2xl text-primary">✦</span>
             <h2 className="mt-4 text-lg font-bold">等待生成行动草稿</h2>
-            <p className="mx-auto mt-2 max-w-2xl text-sm leading-6 text-text-secondary">浏览器只提交 Customer ID 与 Product ID；服务端从可信数据重建商品、Evidence、权限与版本上下文，再调用 OpenAI。生成结果绝不会自动发送。</p>
+            <p className="mx-auto mt-2 max-w-2xl text-sm leading-6 text-text-secondary">浏览器只提交 Customer ID 与 Product ID；服务端从可信数据重建商品、Evidence、权限与版本上下文。{isPublicDemo ? "公开演示读取预生成内容，不调用实时模型。" : "显式 OpenAI 模式才会调用 Responses API。"}生成结果绝不会自动发送。</p>
             <div className="mt-4 flex justify-center"><ActionProvenanceBadges draft={activeDraft} /></div>
             <button type="button" onClick={handleGenerate} disabled={isGenerating} data-generate-action className="mt-6 rounded-lg bg-primary px-5 py-2.5 font-semibold text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50">生成行动草稿</button>
           </section>
@@ -461,7 +467,7 @@ export function ActionReviewWorkspace({
             <section role="alert" className="card border-warning/20 p-6">
               <Badge tone="warning">Fallback / Error</Badge>
               <h2 className="mt-4 text-xl font-bold">已进入安全人工回退</h2>
-              <p className="mt-2 text-sm leading-6 text-text-secondary">真实生成未安全完成。页面只保留客户、商品、证据和允许动作，不输出客户文案，也不能进入批准确认。</p>
+              <p className="mt-2 text-sm leading-6 text-text-secondary">本次生成未安全完成。页面只保留客户、商品、证据和允许动作，不输出客户文案，也不能进入批准确认。</p>
               <button type="button" onClick={handleGenerate} className="mr-2 mt-4 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white">重新生成</button>
               <ButtonLink href={p3Href} variant="secondary">返回商品推荐</ButtonLink>
             </section>
@@ -485,7 +491,7 @@ export function ActionReviewWorkspace({
                 </section>
 
                 <section className="card overflow-hidden" aria-labelledby="message-draft-title">
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4"><div><h2 id="message-draft-title" className="font-semibold">客户跟进消息草稿</h2><p className="mt-1 text-xs text-text-tertiary">原稿不可覆盖；人工修改单独保存。</p></div><Badge tone={activeDraft.editedDraft ? "warning" : activeDraft.synthetic ? "synthetic" : "neutral"}>{activeDraft.editedDraft ? "人工修改版本" : activeDraft.synthetic ? "Synthetic Mock 原稿" : "OpenAI 原稿"}</Badge></div>
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4"><div><h2 id="message-draft-title" className="font-semibold">客户跟进消息草稿</h2><p className="mt-1 text-xs text-text-tertiary">原稿不可覆盖；人工修改单独保存。</p></div><Badge tone={activeDraft.editedDraft ? "warning" : activeDraft.generationMetadata.source === "precomputed_demo" || activeDraft.synthetic ? "synthetic" : "neutral"}>{activeDraft.editedDraft ? "人工修改版本" : activeDraft.generationMetadata.source === "precomputed_demo" ? "预生成演示原稿" : activeDraft.synthetic ? "Synthetic Mock 原稿" : "OpenAI 原稿"}</Badge></div>
                   <div className="space-y-4 p-5">
                     <label className="block text-sm font-semibold">消息主题<input aria-label="消息主题" value={editorContent.messageSubject} disabled={isReadOnlyPreview || activeDraft.status === "decided"} onChange={(event) => updateEditedDraft("messageSubject", event.target.value)} className="mt-2 w-full rounded-lg border border-border-strong bg-surface px-3 py-2 font-normal disabled:bg-surface-muted" /></label>
                     <label className="block text-sm font-semibold">消息正文<textarea aria-label="消息正文" value={editorContent.messageBody} disabled={isReadOnlyPreview || activeDraft.status === "decided"} onChange={(event) => updateEditedDraft("messageBody", event.target.value)} rows={6} className="mt-2 w-full resize-y rounded-lg border border-border-strong bg-surface p-3 font-normal leading-6 disabled:bg-surface-muted" /></label>
@@ -544,11 +550,11 @@ export function ActionReviewWorkspace({
         ) : null}
 
         {!showGenerating && testState === "decided" ? (
-          <section className="card mt-5 border-success/20 bg-success-subtle/40 p-6" data-action-state="decided-preview"><Badge tone="success">本地 Mock 测试</Badge><h2 className="mt-4 text-xl font-bold">人工决策已经保存</h2><p className="mt-2 text-sm text-text-secondary">该状态仅用于验收 decided 页面表现。请通过正常生成和审核按钮测试真实本地 Decision Log。</p></section>
+          <section className="card mt-5 border-success/20 bg-success-subtle/40 p-6" data-action-state="decided-preview"><Badge tone="success">本地 Mock 测试</Badge><h2 className="mt-4 text-xl font-bold">演示决定已经保存</h2><p className="mt-2 text-sm text-text-secondary">该状态仅用于验收 decided 页面表现。请通过正常生成和审核按钮测试浏览器本地 Decision Log。</p></section>
         ) : null}
 
         <div className="mt-5 rounded-xl border border-synthetic/15 bg-synthetic-subtle p-4 text-xs leading-5 text-text-secondary">
-          <strong className="text-synthetic">执行边界：</strong> OpenAI 仅生成待审核草稿。本页没有消息发送、优惠创建或外部业务执行能力；草稿、审核与 Decision Log 仍只保存在当前浏览器。
+          <strong className="text-synthetic">执行边界：</strong> {isPublicDemo ? "公开演示使用预生成草稿，不调用实时模型。" : "OpenAI 仅生成待审核草稿。"}本页没有消息发送、优惠创建或外部业务执行能力；草稿、审核与 Decision Log 仍只保存在当前浏览器。
         </div>
       </div>
 

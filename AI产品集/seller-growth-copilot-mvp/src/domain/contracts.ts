@@ -288,7 +288,7 @@ export interface ActionDraftContent {
   messageBody: string;
 }
 
-export type ActionGenerationSource = "openai" | "synthetic_mock" | "fallback";
+export type ActionGenerationSource = "openai" | "precomputed_demo" | "synthetic_mock" | "fallback";
 
 export interface ActionDraftContextSnapshot {
   customerId: CustomerId;

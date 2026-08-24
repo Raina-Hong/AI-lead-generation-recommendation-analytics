@@ -6,6 +6,7 @@ import { PageLoading } from "@/components/page-states";
 import { Breadcrumbs, ButtonLink, PageHeader, ScopeBanner, TaskFlow } from "@/components/ui";
 import { actionDrafts, allowedActionSets, evidence, intentResults, leadScores, leadTasks, recommendationSets } from "@/data/mock-data";
 import type { DraftId } from "@/domain/contracts";
+import { resolveActionGenerationMode } from "@/server/action-generation-mode";
 
 export const metadata: Metadata = { title: "行动确认" };
 
@@ -41,6 +42,7 @@ export default async function ActionConfirmPage({ params, searchParams }: PagePr
   if (!product) notFound();
   const actionParams = new URLSearchParams({ selectedProduct: product.productId, returnTo, draftId: requestedDraftId });
   const actionHref = `/leads/${customerId}/action?${actionParams.toString()}`;
+  const generationMode = resolveActionGenerationMode();
 
   return (
     <div data-route="action-confirm" className="mx-auto max-w-[1320px]">
@@ -52,7 +54,10 @@ export default async function ActionConfirmPage({ params, searchParams }: PagePr
       />
       <TaskFlow customerId={customerId} current={4} />
       <ScopeBanner>
-        <strong className="text-text-primary">当前尚未联系客户：</strong> 保存只写入浏览器本地 Mock Repository，不发送消息、不创建优惠、不执行外部业务动作。
+        <strong className="text-text-primary">{generationMode === "precomputed_demo" ? "公开演示模式：" : "当前尚未联系客户："}</strong>{" "}
+        {generationMode === "precomputed_demo"
+          ? "本页面使用合成数据和预生成 AI 草稿，本次操作不会调用实时模型，也不会触达真实客户。演示决定仅保存在当前浏览器。"
+          : "保存只写入浏览器本地 Mock Repository，不发送消息、不创建优惠、不执行外部业务动作。"}
       </ScopeBanner>
 
       <Suspense fallback={<PageLoading label="正在恢复本地 Mock 审核决定" />}>

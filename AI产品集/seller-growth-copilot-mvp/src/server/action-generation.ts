@@ -4,9 +4,10 @@ import OpenAI from "openai";
 import { zodTextFormat } from "openai/helpers/zod";
 import { ACTION_DRAFT_SCHEMA_VERSION, actionOutputSchema } from "@/domain/action-output-schema";
 import type { TrustedActionContext } from "@/domain/action-context";
-import { ACTION_VALIDATOR_VERSION, validateActionDraft, type ActionValidatorContext } from "@/domain/action-validator";
+import { ACTION_VALIDATOR_VERSION, validateActionDraft } from "@/domain/action-validator";
 import type { ActionDraft, CustomerId, EvidenceId, ProductId } from "@/domain/contracts";
 import { createReadyActionDraft } from "@/domain/mock-action-generator";
+import { trustedValidatorContext } from "@/server/action-validator-context";
 import { buildTrustedActionContext } from "@/server/trusted-action-context";
 
 export const ACTION_PROMPT_VERSION = "action_prompt_v1.0.0";
@@ -28,20 +29,6 @@ POLICY
 9. If evidence is insufficient or conflicting, set abstain=true and provide abstainReason.
 10. humanReviewRequired must be true. Do not expose internal Evidence IDs in customer-visible subject/body.
 11. Return only the Structured Output. Do not use markdown.`;
-
-function validatorContext(context: TrustedActionContext, checkedAt?: string): ActionValidatorContext {
-  return {
-    customerId: context.customerId,
-    selectedProductId: context.product.productId,
-    recommendationSet: context.recommendationSet,
-    evidence: context.evidence,
-    cutoffTime: context.cutoffTime,
-    allowedActionSet: context.allowedActionSet,
-    primaryIntent: context.lead.primaryIntent,
-    serviceRisk: context.lead.serviceRisk,
-    checkedAt,
-  };
-}
 
 function promptContext(context: TrustedActionContext) {
   return {
@@ -129,7 +116,7 @@ function fallbackDraft(
     offline: !realModelCall,
     gptCalled: realModelCall,
   };
-  return { ...draft, validationResult: validateActionDraft(draft, validatorContext(context, generatedAt)) };
+  return { ...draft, validationResult: validateActionDraft(draft, trustedValidatorContext(context, generatedAt)) };
 }
 
 export interface GenerateActionOptions {
@@ -243,7 +230,7 @@ export async function generateActionWithOpenAI(
       offline: false,
       gptCalled: true,
     };
-    const validationResult = validateActionDraft(draft, validatorContext(context, generatedAt));
+    const validationResult = validateActionDraft(draft, trustedValidatorContext(context, generatedAt));
     const validatedDraft: ActionDraft = {
       ...draft,
       validationResult,
@@ -284,8 +271,4 @@ export async function generateActionWithOpenAI(
       errorCode,
     };
   }
-}
-
-export function trustedValidatorContext(context: TrustedActionContext, checkedAt?: string) {
-  return validatorContext(context, checkedAt);
 }

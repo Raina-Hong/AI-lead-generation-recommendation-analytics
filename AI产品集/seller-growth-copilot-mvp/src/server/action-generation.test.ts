@@ -82,15 +82,9 @@ describe("OpenAI Responses generation", () => {
   });
 
   it("returns an understandable configuration fallback without a key or model", async () => {
-    const oldKey = process.env.OPENAI_API_KEY;
-    const oldModel = process.env.OPENAI_MODEL;
-    delete process.env.OPENAI_API_KEY;
-    delete process.env.OPENAI_MODEL;
-    const result = await generateActionWithOpenAI("C-1048", "SKU-2841");
+    const result = await generateActionWithOpenAI("C-1048", "SKU-2841", { apiKey: "", model: "" });
     expect(result.httpStatus).toBe(503);
     expect(result.errorCode).toBe("openai_api_key_missing");
     expect(JSON.stringify(result)).not.toContain("test-key");
-    if (oldKey) process.env.OPENAI_API_KEY = oldKey;
-    if (oldModel) process.env.OPENAI_MODEL = oldModel;
   });
 });

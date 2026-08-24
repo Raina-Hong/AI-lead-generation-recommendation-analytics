@@ -6,7 +6,7 @@ import type { ActionDraft, CustomerId, EvidenceId, ProductId } from "@/domain/co
 import type { z } from "zod";
 import { submittedDraftSchema } from "@/domain/action-request-schema";
 import { buildTrustedActionContext } from "@/server/trusted-action-context";
-import { trustedValidatorContext } from "@/server/action-generation";
+import { trustedValidatorContext } from "@/server/action-validator-context";
 
 type SubmittedDraft = z.infer<typeof submittedDraftSchema>;
 

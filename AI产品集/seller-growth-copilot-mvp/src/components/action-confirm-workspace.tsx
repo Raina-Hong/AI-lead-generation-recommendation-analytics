@@ -229,7 +229,7 @@ export function ActionConfirmWorkspace({
         {saved ? (
           <section role="status" aria-live="polite" className="mb-5 rounded-xl border border-success/20 bg-success-subtle p-5" data-decision-saved>
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-              <div><Badge tone="success">保存成功 · 本地 Mock</Badge><h2 className="mt-3 text-xl font-bold">人工决定已保存</h2><p className="mt-2 text-sm text-text-secondary">仅保存本地 Mock 决策，未执行客户触达。</p></div>
+              <div><Badge tone="success">保存成功 · 当前浏览器</Badge><h2 className="mt-3 text-xl font-bold">已保存演示决定</h2><p className="mt-2 text-sm text-text-secondary">演示决定仅保存在当前浏览器，未执行客户触达。</p></div>
               <dl className="grid grid-cols-[92px_1fr] gap-x-3 gap-y-2 text-sm"><dt className="text-text-tertiary">Decision ID</dt><dd className="numeric text-right font-semibold">{decision.decisionId}</dd><dt className="text-text-tertiary">保存时间</dt><dd className="numeric text-right">{decision.savedAt ? formatLocalTime(decision.savedAt) : "—"}</dd><dt className="text-text-tertiary">决策状态</dt><dd className="text-right font-semibold text-success">saved / 未执行</dd></dl>
             </div>
           </section>
@@ -274,7 +274,7 @@ export function ActionConfirmWorkspace({
         </div>
 
         <section className="sticky bottom-3 z-20 mt-5 rounded-xl border border-border-strong bg-surface/95 p-4 shadow-xl backdrop-blur" data-confirm-save-bar>
-          <div className="flex flex-col justify-between gap-4 xl:flex-row xl:items-center"><div><div className="font-semibold">{saved ? "当前状态：本地决定已保存" : isRevalidating ? "当前状态：正在进行保存前可信重验证" : "当前状态：待完成执行设置与人工确认"}</div><p className="mt-1 text-xs text-text-tertiary">确认只保存 SellerDecision 和 Decision Log，不发送消息、不创建优惠、不调用外部执行系统。</p></div><div className="flex flex-wrap gap-2"><ButtonLink href={actionHref} variant="secondary">返回行动草稿</ButtonLink><button type="button" onClick={saveDecision} disabled={!canSave || saved || isRevalidating} data-save-decision className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:bg-border-strong">{saved ? "决定已保存" : isRevalidating ? "正在重验证" : "确认并保存决定"}</button></div></div>
+          <div className="flex flex-col justify-between gap-4 xl:flex-row xl:items-center"><div><div className="font-semibold">{saved ? "当前状态：演示决定已保存" : isRevalidating ? "当前状态：正在进行保存前可信重验证" : "当前状态：待完成执行设置与人工确认"}</div><p className="mt-1 text-xs text-text-tertiary">演示决定仅保存在当前浏览器。确认只保存 SellerDecision 和 Decision Log，不发送消息、不创建优惠、不调用外部执行系统。</p></div><div className="flex flex-wrap gap-2"><ButtonLink href={actionHref} variant="secondary">返回行动草稿</ButtonLink><button type="button" onClick={saveDecision} disabled={!canSave || saved || isRevalidating} data-save-decision className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:bg-border-strong">{saved ? "演示决定已保存" : isRevalidating ? "正在重验证" : "确认并保存演示决定"}</button></div></div>
           {saveError ? <p role="alert" className="mt-3 rounded-lg bg-danger-subtle px-3 py-2 text-sm text-danger">{saveError}</p> : null}
         </section>
 
