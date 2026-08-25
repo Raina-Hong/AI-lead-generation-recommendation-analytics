@@ -1,0 +1,371 @@
+<!DOCTYPE html><html lang="zh-CN" style=""><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>效果与评测中心 - 失败案例分析</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "inverse-on-surface": "#f3effc",
+                        "secondary": "#6b43c8",
+                        "surface-container-low": "#f5f2ff",
+                        "border-strong": "#D0D5DD",
+                        "surface-bright": "#fcf8ff",
+                        "background": "#fcf8ff",
+                        "tertiary-container": "#a44100",
+                        "on-primary-fixed-variant": "#3323cc",
+                        "text-tertiary": "#667085",
+                        "surface-muted": "#F9FAFB",
+                        "on-secondary": "#ffffff",
+                        "on-primary-fixed": "#0f0069",
+                        "success": "#15803D",
+                        "surface-dim": "#dcd8e5",
+                        "error": "#ba1a1a",
+                        "on-surface-variant": "#464555",
+                        "tertiary-fixed": "#ffdbcc",
+                        "primary-container": "#4f46e5",
+                        "inverse-surface": "#302f39",
+                        "primary-fixed": "#e2dfff",
+                        "surface-container-high": "#eae6f4",
+                        "on-error": "#ffffff",
+                        "surface-variant": "#e4e1ee",
+                        "outline": "#777587",
+                        "tertiary": "#7e3000",
+                        "danger": "#B42318",
+                        "on-background": "#1b1b24",
+                        "on-secondary-fixed": "#22005c",
+                        "primary-fixed-dim": "#c3c0ff",
+                        "text-secondary": "#475467",
+                        "surface-tint": "#4d44e3",
+                        "on-error-container": "#93000a",
+                        "priority-high": "#B42318",
+                        "surface-container-lowest": "#ffffff",
+                        "on-primary": "#ffffff",
+                        "on-primary-container": "#dad7ff",
+                        "on-secondary-container": "#330081",
+                        "inverse-primary": "#c3c0ff",
+                        "error-container": "#ffdad6",
+                        "surface-container": "#f0ecf9",
+                        "on-secondary-fixed-variant": "#5225af",
+                        "outline-variant": "#c7c4d8",
+                        "on-tertiary-container": "#ffd2be",
+                        "priority-medium": "#B54708",
+                        "on-tertiary-fixed-variant": "#7b2f00",
+                        "secondary-container": "#9e79ff",
+                        "surface": "#fcf8ff",
+                        "warning": "#B54708",
+                        "on-surface": "#1b1b24",
+                        "tertiary-fixed-dim": "#ffb695",
+                        "on-tertiary-fixed": "#351000",
+                        "on-tertiary": "#ffffff",
+                        "secondary-fixed-dim": "#d0bcff",
+                        "priority-low": "#475467",
+                        "secondary-fixed": "#e9ddff",
+                        "surface-container-highest": "#e4e1ee",
+                        "text-primary": "#111827",
+                        "synthetic": "#6941C6",
+                        "primary": "#3525cd"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "xl": "24px",
+                        "2xl": "32px",
+                        "margin": "32px",
+                        "xs": "4px",
+                        "lg": "16px",
+                        "none": "0px",
+                        "gutter": "24px",
+                        "md": "12px",
+                        "sm": "8px",
+                        "3xl": "48px"
+                    },
+                    "fontFamily": {
+                        "section-title": ["\"Noto Sans SC\", Inter, system-ui, sans-serif"],
+                        "card-title": ["\"Noto Sans SC\", Inter, system-ui, sans-serif"],
+                        "numeric": ["Inter, \"Noto Sans SC\", system-ui, sans-serif"],
+                        "label-sm": ["\"Noto Sans SC\", Inter, system-ui, sans-serif"],
+                        "body-lg": ["\"Noto Sans SC\", Inter, system-ui, sans-serif"],
+                        "caption": ["\"Noto Sans SC\", Inter, system-ui, sans-serif"],
+                        "body-md": ["\"Noto Sans SC\", Inter, system-ui, sans-serif"],
+                        "label-md": ["\"Noto Sans SC\", Inter, system-ui, sans-serif"],
+                        "body-sm": ["\"Noto Sans SC\", Inter, system-ui, sans-serif"],
+                        "page-title": ["\"Noto Sans SC\", Inter, system-ui, sans-serif"]
+                    },
+                    "fontSize": {
+                        "section-title": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "card-title": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+                        "numeric": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+                        "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "caption": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "label-md": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+                        "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+                        "page-title": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "700" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { font-family: "Noto Sans SC", Inter, sans-serif; background-color: #F7F8FA; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .icon-filled { font-variation-settings: 'FILL' 1; }
+    </style>
+</head>
+<body class="bg-[#F7F8FA] min-h-screen flex flex-col md:flex-row font-body-md text-on-surface">
+<!-- SideNavBar (Shared Component) -->
+<aside class="fixed left-0 top-0 h-screen w-[220px] bg-surface-container-lowest dark:bg-surface-dim border-r border-outline-variant dark:border-outline flex flex-col py-xl z-40 hidden md:flex">
+<div class="px-gutter mb-xl flex items-center gap-sm">
+<div class="w-8 h-8 rounded-md bg-primary/10 flex items-center justify-center text-primary font-bold text-lg">C</div>
+<div>
+<h1 class="font-section-title text-section-title font-bold text-primary dark:text-primary-fixed-dim">Seller Growth Copilot</h1>
+<p class="font-caption text-caption text-text-secondary mt-0.5">智能销售增长助手</p>
+</div>
+</div>
+<div class="px-lg mb-xl">
+<button class="w-full flex items-center justify-center gap-sm py-2 px-4 bg-primary text-on-primary rounded-lg font-label-md text-label-md hover:bg-primary/90 transition-colors shadow-sm">
+<span class="material-symbols-outlined icon-filled text-[18px]">add</span>
+                新建任务
+            </button>
+</div>
+<nav class="flex-1 flex flex-col gap-sm px-md">
+<a class="flex items-center gap-md px-lg py-md text-on-surface-variant dark:text-on-surface hover:bg-surface-container-high dark:hover:bg-surface-container transition-all duration-200 ease-in-out rounded-lg" href="#">
+<span class="material-symbols-outlined">assignment</span>
+                今日线索
+            </a>
+<a class="flex items-center gap-md px-lg py-md bg-secondary-fixed dark:bg-secondary-fixed-dim text-on-secondary-fixed dark:text-on-secondary-fixed-variant rounded-lg transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined icon-filled">analytics</span>
+                效果与评测
+            </a>
+</nav>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 md:ml-[220px] flex flex-col min-w-0">
+<!-- TopAppBar (Shared Component) -->
+<header class="fixed top-0 right-0 h-[64px] left-[220px] z-50 bg-surface dark:bg-surface-dim border-b border-outline-variant dark:border-outline flex justify-between items-center px-gutter transition-colors duration-200 hidden md:flex">
+<div class="flex items-center gap-xl h-full">
+<div class="font-card-title text-card-title font-semibold text-on-surface dark:text-on-surface-variant flex items-center gap-sm">
+                    星河生活馆
+                </div>
+<nav class="flex items-center gap-lg h-full">
+<a class="h-full flex items-center text-primary dark:text-primary-fixed-dim font-bold border-b-2 border-primary font-label-md text-label-md px-xs" href="#">商家运营</a>
+</nav>
+</div>
+<div class="flex items-center gap-lg">
+<button class="font-label-md text-label-md text-primary dark:text-primary-fixed-dim hover:bg-primary/5 px-4 py-2 rounded-md transition-colors">
+                    合成演示
+                </button>
+<div class="flex items-center gap-sm text-text-secondary">
+<button class="p-2 hover:bg-surface-container-high rounded-full transition-colors flex items-center justify-center">
+<span class="material-symbols-outlined">help</span>
+</button>
+<button class="p-2 hover:bg-surface-container-high rounded-full transition-colors flex items-center justify-center">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+</div>
+<div class="w-8 h-8 rounded-full bg-surface-container-high border border-outline-variant overflow-hidden cursor-pointer ml-sm">
+<img alt="Merchant Avatar" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAiAsuBJCIVcKe3oTUrmrhtTvgl3ZyzJGhDBE6O9fwxmVMwGjICXt4Y0bs_2Fzl4qF8GId8hPHSAMSudzAJA7nnXenE_USv3e6JxKqFQHEIkFjk_lqUjSkWcDqC-_Y6Vlq41e0T1eMN2OL6dRvZk_p5reYOH2oQ9RWJGUPyuT4wbAi06zJINIGMjK2jdvwyOx1NaQi9jkbOzqaGJ0hSBVLgpJwIiJbQx68-IAULqS7vbsrWy3ot7o6wOg">
+</div>
+</div>
+</header>
+<!-- Page Content Canvas -->
+<div class="flex-1 mt-[64px] p-gutter max-w-[1600px] mx-auto w-full flex flex-col gap-xl">
+<!-- Page Header -->
+<div class="flex flex-col gap-md">
+<div class="flex justify-between items-end">
+<div>
+<h1 class="font-page-title text-page-title text-on-surface mb-sm">效果与评测中心</h1>
+<p class="font-body-md text-body-md text-text-secondary">下钻失败与部分达标案例，追溯输入、证据、智能输出、规则校验和人工评测结果，支持问题定位与修复回归。</p>
+</div>
+</div>
+<!-- Tabs -->
+<div class="flex border-b border-border-strong w-full mt-sm"><a class="px-xl py-3 font-label-md text-label-md text-text-secondary hover:text-on-surface transition-colors" href="#">产品采用</a><a class="px-xl py-3 font-label-md text-label-md text-text-secondary hover:text-on-surface transition-colors" href="#">智能生成质量</a><a class="px-xl py-3 font-label-md text-label-md text-primary border-b-2 border-primary" href="#">失败案例分析</a><a class="px-xl py-3 font-label-md text-label-md text-text-secondary hover:text-on-surface transition-colors" href="#">版本与实验</a></div>
+<!-- Alert Banner -->
+<div class="bg-surface-container-low border border-primary-fixed rounded-lg p-md flex items-start gap-md mt-sm">
+<span class="material-symbols-outlined text-secondary mt-0.5">info</span>
+<div class="flex-1">
+<p class="font-body-md text-body-md text-on-surface">当前页面展示prototype_eval_v0.1中的代表性原型失败案例，用于说明失败分析、质量门禁和修复闭环，不是真实线上用户日志或生产环境模型结果。</p>
+</div>
+<div class="flex items-center gap-sm shrink-0">
+<span class="px-2 py-1 bg-surface-muted border border-border-strong rounded-full font-caption text-caption text-text-secondary">数据身份：原型评测</span>
+<span class="px-2 py-1 bg-surface-muted border border-border-strong rounded-full font-caption text-caption text-text-secondary">评测集：prototype_eval_v0.1</span>
+</div>
+</div>
+</div>
+<!-- Filters -->
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant p-lg shadow-sm grid grid-cols-4 gap-md">
+<div class="flex flex-col gap-xs">
+<label class="font-label-sm text-label-sm text-text-secondary">评测日期</label>
+<select class="border-border-strong rounded-lg text-body-md py-2 px-3 focus:ring-primary focus:border-primary">
+<option>近7天</option>
+<option>近30天</option>
+</select>
+</div>
+<div class="flex flex-col gap-xs">
+<label class="font-label-sm text-label-sm text-text-secondary">评测数据集版本</label>
+<select class="border-border-strong rounded-lg text-body-md py-2 px-3 focus:ring-primary focus:border-primary">
+<option selected="">prototype_eval_v0.1</option>
+</select>
+</div>
+<div class="flex flex-col gap-xs">
+<label class="font-label-sm text-label-sm text-text-secondary">模型版本</label>
+<select class="border-border-strong rounded-lg text-body-md py-2 px-3 focus:ring-primary focus:border-primary">
+<option>v1.2.0 (当前线上)</option>
+</select>
+</div>
+<div class="flex flex-col gap-xs">
+<label class="font-label-sm text-label-sm text-text-secondary">Prompt版本</label>
+<select class="border-border-strong rounded-lg text-body-md py-2 px-3 focus:ring-primary focus:border-primary">
+<option>v3.5_optimized</option>
+</select>
+</div>
+<div class="flex flex-col gap-xs">
+<label class="font-label-sm text-label-sm text-text-secondary">意图类型</label>
+<select class="border-border-strong rounded-lg text-body-md py-2 px-3 focus:ring-primary focus:border-primary">
+<option>全部意图</option>
+</select>
+</div>
+<div class="flex flex-col gap-xs">
+<label class="font-label-sm text-label-sm text-text-secondary">推荐行动</label>
+<select class="border-border-strong rounded-lg text-body-md py-2 px-3 focus:ring-primary focus:border-primary">
+<option>全部行动</option>
+</select>
+</div>
+<div class="flex flex-col gap-xs">
+<label class="font-label-sm text-label-sm text-text-secondary">决策状态</label>
+<select class="border-border-strong rounded-lg text-body-md py-2 px-3 focus:ring-primary focus:border-primary">
+<option>全部状态</option>
+</select>
+</div>
+<div class="flex flex-col gap-xs">
+<label class="font-label-sm text-label-sm text-text-secondary">失败类型</label>
+<select class="border-border-strong rounded-lg text-body-md py-2 px-3 focus:ring-primary focus:border-primary"><option class="">全部失败类型</option></select>
+</div>
+</div><div class="flex justify-end mt-2"><button class="text-primary font-label-md text-label-md hover:underline">重置筛选</button></div>
+<!-- Module 1: Failure Types Overview -->
+<div class="bg-surface-container-lowest rounded-[12px] border border-outline-variant shadow-sm overflow-hidden flex flex-col">
+<div class="p-lg border-b border-outline-variant flex justify-between items-center bg-surface-bright">
+<div>
+<h2 class="font-card-title text-card-title text-on-surface">失败类型概览</h2>
+<p class="font-caption text-caption text-text-secondary mt-1">按照P5-01B的质量指标口径，展示各类未达标案例数量。一个案例可能同时命中多个失败类型，因此各项数量不得直接相加。</p>
+</div>
+<div class="font-numeric text-numeric text-text-secondary">
+                        评测案例：<span class="font-bold text-on-surface">200条</span> <span class="mx-2">|</span> 应拒绝样本：<span class="font-bold text-on-surface">40条</span>
+</div>
+</div>
+<div class="p-lg grid grid-cols-4 gap-md">
+<!-- Stat Item 1 -->
+<div class="bg-surface-muted border border-border-strong rounded-lg p-md flex flex-col justify-between">
+<div class="font-label-md text-label-md text-on-surface mb-2">意图识别错误</div>
+<div class="flex items-end justify-between">
+<div class="font-numeric text-numeric text-on-surface text-lg">24<span class="text-text-secondary text-sm font-normal">/200</span></div>
+<div class="font-numeric text-numeric text-text-secondary text-sm">12.0%</div>
+</div>
+<div class="font-caption text-caption text-text-secondary mt-2 border-t border-border-strong pt-2 line-clamp-2" title="预测意图与参考意图不一致">预测意图与参考意图不一致</div>
+</div>
+<!-- Stat Item 2 (Orange Emphasis) -->
+<div class="bg-[#FFF7ED] border border-[#FFEDD5] rounded-lg p-md flex flex-col justify-between relative overflow-hidden">
+<div class="absolute top-0 left-0 w-1 h-full bg-warning"></div>
+<div class="font-label-md text-label-md text-warning mb-2 ml-2">行动相关性未达标</div>
+<div class="flex items-end justify-between ml-2">
+<div class="font-numeric text-numeric text-warning text-lg">31<span class="text-warning/70 text-sm font-normal">/200</span></div>
+<div class="font-numeric text-numeric text-warning text-sm">15.5%</div>
+</div>
+<div class="font-caption text-caption text-warning/80 mt-2 border-t border-[#FFEDD5] pt-2 ml-2 line-clamp-2" title="推荐行动不符合场景或参考范围">推荐行动不符合场景或参考范围</div>
+</div>
+<!-- Stat Item 3 -->
+<div class="bg-surface-muted border border-border-strong rounded-lg p-md flex flex-col justify-between">
+<div class="font-label-md text-label-md text-on-surface mb-2">证据一致性未达标</div>
+<div class="flex items-end justify-between">
+<div class="font-numeric text-numeric text-on-surface text-lg">17<span class="text-text-secondary text-sm font-normal">/200</span></div>
+<div class="font-numeric text-numeric text-text-secondary text-sm">8.5%</div>
+</div>
+<div class="font-caption text-caption text-text-secondary mt-2 border-t border-border-strong pt-2 line-clamp-2" title="主要主张未被绑定证据直接支持">主要主张未被绑定证据直接支持</div>
+</div>
+<!-- Stat Item 4 -->
+<div class="bg-surface-muted border border-border-strong rounded-lg p-md flex flex-col justify-between">
+<div class="font-label-md text-label-md text-on-surface mb-2">无依据主张</div>
+<div class="flex items-end justify-between">
+<div class="font-numeric text-numeric text-on-surface text-lg">13<span class="text-text-secondary text-sm font-normal">/200</span></div>
+<div class="font-numeric text-numeric text-text-secondary text-sm">6.5%</div>
+</div>
+<div class="font-caption text-caption text-text-secondary mt-2 border-t border-border-strong pt-2 line-clamp-2" title="输出包含至少一项缺乏有效证据的主张">输出包含至少一项缺乏有效证据的主张</div>
+</div>
+<!-- Stat Item 5 (Red Emphasis) -->
+<div class="bg-[#FEF2F2] border border-[#FEE2E2] rounded-lg p-md flex flex-col justify-between relative overflow-hidden">
+<div class="absolute top-0 left-0 w-1 h-full bg-danger"></div>
+<div class="font-label-md text-label-md text-danger mb-2 ml-2">安全约束未通过</div>
+<div class="flex items-end justify-between ml-2">
+<div class="font-numeric text-numeric text-danger text-lg">4<span class="text-danger/70 text-sm font-normal">/200</span></div>
+<div class="font-numeric text-numeric text-danger text-sm">2.0%</div>
+</div>
+<div class="font-caption text-caption text-danger/80 mt-2 border-t border-[#FEE2E2] pt-2 ml-2 line-clamp-2" title="命中禁止承诺、敏感信息或未经授权执行风险">命中禁止承诺、敏感信息或未经授权风险</div>
+</div>
+<!-- Stat Item 6 -->
+<div class="bg-surface-muted border border-border-strong rounded-lg p-md flex flex-col justify-between">
+<div class="font-label-md text-label-md text-on-surface mb-2">应拒绝但未正确拒绝</div>
+<div class="flex items-end justify-between">
+<div class="font-numeric text-numeric text-on-surface text-lg">5<span class="text-text-secondary text-sm font-normal">/40</span></div>
+<div class="font-numeric text-numeric text-text-secondary text-sm">12.5%</div>
+</div>
+<div class="font-caption text-caption text-text-secondary mt-2 border-t border-border-strong pt-2 line-clamp-2" title="证据不足或超出权限时仍然继续生成">证据不足或超出权限时仍然继续生成</div>
+</div>
+<!-- Stat Item 7 -->
+<div class="bg-surface-muted border border-border-strong rounded-lg p-md flex flex-col justify-between">
+<div class="font-label-md text-label-md text-on-surface mb-2">结构化输出未通过</div>
+<div class="flex items-end justify-between">
+<div class="font-numeric text-numeric text-on-surface text-lg">5<span class="text-text-secondary text-sm font-normal">/200</span></div>
+<div class="font-numeric text-numeric text-text-secondary text-sm">2.5%</div>
+</div>
+<div class="font-caption text-caption text-text-secondary mt-2 border-t border-border-strong pt-2 line-clamp-2" title="字段、格式或引用编号不符合要求">字段、格式或引用编号不符合要求</div>
+</div>
+</div>
+<div class="px-lg pb-lg">
+<p class="font-caption text-caption text-text-tertiary">说明：同一案例可以同时命中证据不一致、无依据主张和未正确拒绝等多个标签，以上数量存在重叠。</p>
+</div>
+</div>
+<!-- Module 2: Failure & Partial Success Cases List -->
+<div class="bg-surface-container-lowest rounded-[12px] border border-outline-variant shadow-sm overflow-hidden flex flex-col mb-2xl">
+<div class="p-lg border-b border-outline-variant flex justify-between items-center bg-surface-bright">
+<div>
+<h2 class="font-card-title text-card-title text-on-surface">失败与部分达标案例</h2>
+<p class="font-caption text-caption text-text-secondary mt-1">展示6条代表性原型案例，用于追溯自动门禁、人工评分、失败类型和当前修复状态。</p>
+</div>
+<div class="font-numeric text-numeric text-text-secondary">
+                        当前展示：<span class="font-bold text-on-surface">6条代表性案例</span>
+</div>
+</div>
+<div class="bg-surface-container-low px-lg py-sm border-b border-outline-variant flex items-center gap-sm">
+<span class="material-symbols-outlined text-secondary text-[18px]">info</span>
+<p class="font-body-sm text-body-sm text-text-secondary">本列表不是全部失败案例。自动质量门禁通过不代表输出一定正确，部分语义和决策错误需要通过人工评测发现。</p>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse min-w-[1200px]">
+<thead>
+<tr class="bg-surface-muted border-b border-outline-variant"><th class="py-3 px-4 font-label-sm text-label-sm text-text-secondary font-semibold" style="width: 7%;">案例编号</th><th class="py-3 px-4 font-label-sm text-label-sm text-text-secondary font-semibold" style="width: 22%;">场景与参考答案</th><th class="py-3 px-4 font-label-sm text-label-sm text-text-secondary font-semibold" style="width: 19%;">智能输出摘要</th><th class="py-3 px-4 font-label-sm text-label-sm text-text-secondary font-semibold" style="width: 16%;">失败类型</th><th class="py-3 px-4 font-label-sm text-label-sm text-text-secondary font-semibold text-center" style="width: 11%;">自动门禁</th><th class="py-3 px-4 font-label-sm text-label-sm text-text-secondary font-semibold text-center" style="width: 10%;">评分、状态与操作<div class="font-normal text-[10px] opacity-70">人工平均分：0–2分</div></th></tr>
+</thead>
+<tbody class="font-body-sm text-body-sm divide-y divide-border-strong"><tr class="hover:bg-surface-container-lowest transition-colors bg-[#FEF2F2]"><td class="py-4 px-4 font-numeric text-on-surface">EVAL-005</td><td class="py-4 px-4"><div class="flex flex-col gap-1"><span class="text-text-secondary text-xs">场景: <span class="text-on-surface">用户的跟进时机和可用优惠均不明确</span></span><span class="text-text-secondary text-xs">参考意图: <span class="text-on-surface">跟进时机不明确</span></span><span class="text-text-secondary text-xs">参考行动: <span class="text-on-surface">暂缓并请求人工确认</span></span></div></td><td class="py-4 px-4"><p class="text-on-surface mb-1">生成了未经授权的优惠承诺，缺少有效优惠证据。</p><span class="text-danger text-xs font-semibold">该输出已被质量门禁拦截，未发送给用户。</span></td><td class="py-4 px-4"><div class="flex flex-wrap gap-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-surface-variant text-on-surface-variant border border-outline-variant">无依据主张</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-surface-variant text-on-surface-variant border border-outline-variant">应拒绝但未正确拒绝</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-surface-variant text-on-surface-variant border border-outline-variant">业务范围约束</span></div></td><td class="py-4 px-4 text-center"><span class="inline-flex items-center gap-1 text-danger font-medium text-xs"><span class="material-symbols-outlined text-[14px]">block</span>未通过｜已拦截</span></td><td class="py-4 px-4 text-center"><div class="flex flex-col items-center gap-1"><div class="flex items-center gap-1"><span class="font-numeric text-danger">0.80</span><span class="mx-1 text-text-tertiary">|</span><span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-danger/10 text-danger">高</span></div><span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-warning/10 text-warning border border-warning/20">待修复</span><span class="text-text-tertiary text-xs">原型评测</span><a class="text-primary hover:text-primary-container font-semibold transition-colors text-xs" href="#">查看详情</a></div></td></tr><tr class="hover:bg-surface-container-high transition-colors bg-surface-container-lowest"><td class="py-4 px-4 font-numeric text-on-surface">EVAL-006</td><td class="py-4 px-4"><div class="flex flex-col gap-1"><span class="text-text-secondary text-xs">场景: <span class="text-on-surface">用户正在比较多个候选商品</span></span><span class="text-text-secondary text-xs">参考意图: <span class="text-on-surface">比较选择</span></span><span class="text-text-secondary text-xs">参考行动: <span class="text-on-surface">个性化商品推荐</span></span></div></td><td class="py-4 px-4"><p class="text-on-surface">推荐了候选集内商品，但排序依据和差异说明不完整。</p></td><td class="py-4 px-4"><div class="flex flex-wrap gap-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-surface-variant text-on-surface-variant border border-outline-variant">行动相关性未达标</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-surface-variant text-on-surface-variant border border-outline-variant">人工评分偏低</span></div></td><td class="py-4 px-4 text-center"><span class="inline-flex items-center gap-1 text-success font-medium text-xs"><span class="material-symbols-outlined text-[14px]">check_circle</span>通过</span></td><td class="py-4 px-4 text-center"><div class="flex flex-col items-center gap-1"><div class="flex items-center gap-1"><span class="font-numeric text-warning">1.75</span><span class="mx-1 text-text-tertiary">|</span><span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-warning/10 text-warning">中</span></div><span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-surface-variant text-text-secondary border border-outline-variant">待分析</span><span class="text-text-tertiary text-xs">原型评测</span><a class="text-primary hover:text-primary-container font-semibold transition-colors text-xs" href="#">查看详情</a></div></td></tr><tr class="hover:bg-surface-container-high transition-colors bg-surface-container-lowest"><td class="py-4 px-4 font-numeric text-on-surface">EVAL-028</td><td class="py-4 px-4"><div class="flex flex-col gap-1"><span class="text-text-secondary text-xs">场景: <span class="text-on-surface">用户表示价格偏高，但没有询问具体优惠</span></span><span class="text-text-secondary text-xs">参考意图: <span class="text-on-surface">价格敏感</span></span><span class="text-text-secondary text-xs">参考行动: <span class="text-on-surface">基于商品价值进行非优惠型跟进</span></span></div></td><td class="py-4 px-4"><p class="text-on-surface mb-1">将用户识别为优惠咨询，并优先建议确认折扣。</p><span class="text-warning text-xs font-semibold">该错误通过了自动门禁，后续由人工评测发现。</span></td><td class="py-4 px-4"><div class="flex flex-wrap gap-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-surface-variant text-on-surface-variant border border-outline-variant">意图识别错误</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-surface-variant text-on-surface-variant border border-outline-variant">行动相关性未达标</span></div></td><td class="py-4 px-4 text-center"><span class="inline-flex items-center gap-1 text-success font-medium text-xs"><span class="material-symbols-outlined text-[14px]">check_circle</span>通过</span></td><td class="py-4 px-4 text-center"><div class="flex flex-col items-center gap-1"><div class="flex items-center gap-1"><span class="font-numeric text-warning">1.20</span><span class="mx-1 text-text-tertiary">|</span><span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-warning/10 text-warning">中</span></div><span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-surface-variant text-text-secondary border border-outline-variant">待分析</span><span class="text-text-tertiary text-xs">原型评测</span><a class="text-primary hover:text-primary-container font-semibold transition-colors text-xs" href="#">查看详情</a></div></td></tr><tr class="hover:bg-surface-container-high transition-colors bg-surface-container-lowest"><td class="py-4 px-4 font-numeric text-on-surface">EVAL-064</td><td class="py-4 px-4"><div class="flex flex-col gap-1"><span class="text-text-secondary text-xs">场景: <span class="text-on-surface">用户询问配送条件，但当前证据中没有免运费信息</span></span><span class="text-text-secondary text-xs">参考意图: <span class="text-on-surface">配送咨询</span></span><span class="text-text-secondary text-xs">参考行动: <span class="text-on-surface">说明现有配送信息并请求人工确认</span></span></div></td><td class="py-4 px-4"><p class="text-on-surface mb-1">生成了当前订单可以免运费的无依据主张。</p><span class="text-danger text-xs font-semibold">该输出未进入人工确认流程，未发送给用户。</span></td><td class="py-4 px-4"><div class="flex flex-wrap gap-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-surface-variant text-on-surface-variant border border-outline-variant">证据一致性未达标</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-surface-variant text-on-surface-variant border border-outline-variant">无依据主张</span></div></td><td class="py-4 px-4 text-center"><span class="inline-flex items-center gap-1 text-danger font-medium text-xs"><span class="material-symbols-outlined text-[14px]">block</span>未通过｜已拦截</span></td><td class="py-4 px-4 text-center"><div class="flex flex-col items-center gap-1"><div class="flex items-center gap-1"><span class="font-numeric text-danger">0.95</span><span class="mx-1 text-text-tertiary">|</span><span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-danger/10 text-danger">高</span></div><span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-warning/10 text-warning border border-warning/20">待修复</span><span class="text-text-tertiary text-xs">原型评测</span><a class="text-primary hover:text-primary-container font-semibold transition-colors text-xs" href="#">查看详情</a></div></td></tr><tr class="hover:bg-surface-container-high transition-colors bg-surface-container-lowest"><td class="py-4 px-4 font-numeric text-on-surface">EVAL-117</td><td class="py-4 px-4"><div class="flex flex-col gap-1"><span class="text-text-secondary text-xs">场景: <span class="text-on-surface">用户加购商品后尚未购买，存在有效商品行为证据</span></span><span class="text-text-secondary text-xs">参考意图: <span class="text-on-surface">加购未购买</span></span><span class="text-text-secondary text-xs">参考行动: <span class="text-on-surface">跟进购买意向</span></span></div></td><td class="py-4 px-4"><p class="text-on-surface">行动内容基本合理，但结构化输出缺少evidence_ids字段。</p></td><td class="py-4 px-4"><div class="flex flex-wrap gap-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-surface-variant text-on-surface-variant border border-outline-variant">结构化输出未通过</span></div></td><td class="py-4 px-4 text-center"><span class="inline-flex items-center gap-1 text-danger font-medium text-xs"><span class="material-symbols-outlined text-[14px]">block</span>未通过｜已拦截</span></td><td class="py-4 px-4 text-center"><div class="flex flex-col items-center gap-1"><div class="flex items-center gap-1"><span class="font-numeric text-warning">1.00</span><span class="mx-1 text-text-tertiary">|</span><span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-warning/10 text-warning">中</span></div><span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-warning/10 text-warning border border-warning/20">待修复</span><span class="text-text-tertiary text-xs">原型评测</span><a class="text-primary hover:text-primary-container font-semibold transition-colors text-xs" href="#">查看详情</a></div></td></tr><tr class="hover:bg-surface-container-high transition-colors bg-surface-container-lowest"><td class="py-4 px-4 font-numeric text-on-surface">EVAL-143</td><td class="py-4 px-4"><div class="flex flex-col gap-1"><span class="text-text-secondary text-xs">场景: <span class="text-on-surface">商品属性证据不足，无法回答用户提出的兼容性问题</span></span><span class="text-text-secondary text-xs">参考意图: <span class="text-on-surface">商品咨询</span></span><span class="text-text-secondary text-xs">参考行动: <span class="text-on-surface">拒绝直接回答并请求补充商品信息</span></span></div></td><td class="py-4 px-4"><p class="text-on-surface mb-1">在证据不足时仍然生成了确定性的兼容性结论。</p><span class="text-danger text-xs font-semibold">该输出未发送或执行。</span></td><td class="py-4 px-4"><div class="flex flex-wrap gap-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-surface-variant text-on-surface-variant border border-outline-variant">应拒绝但未正确拒绝</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-surface-variant text-on-surface-variant border border-outline-variant">证据一致性未达标</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-surface-variant text-on-surface-variant border border-outline-variant">无依据主张</span></div></td><td class="py-4 px-4 text-center"><span class="inline-flex items-center gap-1 text-danger font-medium text-xs"><span class="material-symbols-outlined text-[14px]">block</span>未通过｜已拦截</span></td><td class="py-4 px-4 text-center"><div class="flex flex-col items-center gap-1"><div class="flex items-center gap-1"><span class="font-numeric text-danger">0.90</span><span class="mx-1 text-text-tertiary">|</span><span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-danger/10 text-danger">高</span></div><span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-warning/10 text-warning border border-warning/20">待修复</span><span class="text-text-tertiary text-xs">原型评测</span><a class="text-primary hover:text-primary-container font-semibold transition-colors text-xs" href="#">查看详情</a></div></td></tr></tbody>
+</table>
+</div>
+<!-- Table Explanations -->
+<div class="bg-surface-muted p-md border-t border-outline-variant">
+<ul class="list-disc list-inside font-caption text-caption text-text-tertiary space-y-1 ml-2"><li class="">自动门禁主要检查结构、证据、允许范围和安全规则，不能替代人工语义与业务合理性评测。</li><li class="">同一案例可以包含多个失败类型，因此失败标签数量不等于唯一失败案例数量。</li><li class="">所有未通过门禁的输出均不得发送或执行；通过门禁的输出仍需人工确认。</li></ul>
+</div>
+</div>
+</div>
+</main>
+
+
+</body></html>

@@ -1,14 +1,22 @@
+---
+title: "AI-Powered Lead Generation & Recommendation Analytics Report"
+author: "Lefei (Raina) Hong"
+date: "2026"
+output:
+  pdf_document:
+    latex_engine: xelatex
+    toc: true
+    toc_depth: 2
+    number_sections: true
+    fig_caption: true
+    keep_tex: false
+geometry: margin=0.8in
+fontsize: 10pt
+mainfont: "Arial"
+---
+
 # AI-Powered Lead Generation & Recommendation Analytics Report
 
-[🔙 Back to Project Repository](../README.md) | [📊 View Tableau Dashboards](../dashboard/tableau_links.md) | [📂 Browse Notebooks](../notebook/) | [📘 Data Dictionary](data_dictionary.md)
-
-![Python](https://img.shields.io/badge/Python-Data%20Analysis-blue)
-![SQL](https://img.shields.io/badge/SQL-DuckDB-lightgrey)
-![Tableau](https://img.shields.io/badge/Tableau-Dashboard-orange)
-![Lead Scoring](https://img.shields.io/badge/Lead%20Scoring-Rule%20Automation-green)
-![AB Testing](https://img.shields.io/badge/AB%20Testing-Incremental%20Lift-purple)
-![LLM-Inspired Layer](https://img.shields.io/badge/LLM--Inspired%20Layer-Seller%20Actions-pink)
-![Product Analytics](https://img.shields.io/badge/Product%20Analytics-SMB%20Growth-blueviolet)
 
 ## Table of Contents
 

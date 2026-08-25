@@ -1,0 +1,469 @@
+<!DOCTYPE html><html class="light" lang="zh-CN" style=""><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>行动执行确认 - 星河生活馆</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container": "#f0ecf9",
+                        "priority-high": "#B42318",
+                        "surface-container-low": "#f5f2ff",
+                        "on-tertiary": "#ffffff",
+                        "tertiary-fixed": "#ffdbcc",
+                        "warning": "#B54708",
+                        "on-background": "#1b1b24",
+                        "on-tertiary-fixed-variant": "#7b2f00",
+                        "on-secondary": "#ffffff",
+                        "text-secondary": "#475467",
+                        "inverse-primary": "#c3c0ff",
+                        "priority-low": "#475467",
+                        "on-error": "#ffffff",
+                        "on-secondary-fixed": "#22005c",
+                        "primary-fixed-dim": "#c3c0ff",
+                        "text-tertiary": "#667085",
+                        "primary": "#3525cd",
+                        "secondary-container": "#9e79ff",
+                        "primary-container": "#4f46e5",
+                        "synthetic": "#6941C6",
+                        "on-primary-container": "#dad7ff",
+                        "surface": "#fcf8ff",
+                        "on-secondary-fixed-variant": "#5225af",
+                        "priority-medium": "#B54708",
+                        "surface-dim": "#dcd8e5",
+                        "on-secondary-container": "#330081",
+                        "danger": "#B42318",
+                        "error-container": "#ffdad6",
+                        "surface-variant": "#e4e1ee",
+                        "surface-tint": "#4d44e3",
+                        "on-tertiary-fixed": "#351000",
+                        "on-primary": "#ffffff",
+                        "secondary-fixed": "#e9ddff",
+                        "surface-muted": "#F9FAFB",
+                        "success": "#15803D",
+                        "surface-container-lowest": "#ffffff",
+                        "on-primary-fixed-variant": "#3323cc",
+                        "error": "#ba1a1a",
+                        "border-strong": "#D0D5DD",
+                        "surface-container-high": "#eae6f4",
+                        "background": "#fcf8ff",
+                        "on-surface": "#1b1b24",
+                        "secondary": "#6b43c8",
+                        "primary-fixed": "#e2dfff",
+                        "inverse-surface": "#302f39",
+                        "tertiary": "#7e3000",
+                        "on-tertiary-container": "#ffd2be",
+                        "inverse-on-surface": "#f3effc",
+                        "text-primary": "#111827",
+                        "on-surface-variant": "#464555",
+                        "on-error-container": "#93000a",
+                        "outline": "#777587",
+                        "secondary-fixed-dim": "#d0bcff",
+                        "on-primary-fixed": "#0f0069",
+                        "tertiary-fixed-dim": "#ffb695",
+                        "surface-container-highest": "#e4e1ee",
+                        "tertiary-container": "#a44100",
+                        "outline-variant": "#c7c4d8",
+                        "surface-bright": "#fcf8ff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "none": "0px",
+                        "sm": "8px",
+                        "lg": "16px",
+                        "md": "12px",
+                        "2xl": "32px",
+                        "3xl": "48px",
+                        "xs": "4px",
+                        "xl": "24px",
+                        "margin": "32px",
+                        "gutter": "24px"
+                    },
+                    "fontFamily": {
+                        "body-md": ["\"Noto Sans SC\", Inter, system-ui, sans-serif"],
+                        "label-sm": ["\"Noto Sans SC\", Inter, system-ui, sans-serif"],
+                        "label-md": ["\"Noto Sans SC\", Inter, system-ui, sans-serif"],
+                        "page-title": ["\"Noto Sans SC\", Inter, system-ui, sans-serif"],
+                        "caption": ["\"Noto Sans SC\", Inter, system-ui, sans-serif"],
+                        "card-title": ["\"Noto Sans SC\", Inter, system-ui, sans-serif"],
+                        "section-title": ["\"Noto Sans SC\", Inter, system-ui, sans-serif"],
+                        "numeric": ["Inter, \"Noto Sans SC\", system-ui, sans-serif"],
+                        "body-lg": ["\"Noto Sans SC\", Inter, system-ui, sans-serif"],
+                        "body-sm": ["\"Noto Sans SC\", Inter, system-ui, sans-serif"]
+                    },
+                    "fontSize": {
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+                        "label-md": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+                        "page-title": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+                        "caption": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+                        "card-title": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+                        "section-title": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "numeric": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body { background-color: #F7F8FA; }
+        .material-symbols-outlined {
+          font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .icon-fill {
+            font-variation-settings: 'FILL' 1;
+        }
+    </style>
+</head>
+<body class="font-body-md text-on-surface antialiased min-h-screen">
+<!-- TopAppBar (Synthetic/Hardcoded per JSON) -->
+<header class="fixed top-0 right-0 h-[64px] left-[220px] z-50 bg-surface dark:bg-surface-dim border-b border-outline-variant dark:border-outline flat no shadows flex justify-between items-center px-gutter w-[calc(100%-220px)]">
+<div class="flex items-center gap-md">
+<span class="font-card-title text-card-title font-semibold text-on-surface dark:text-on-surface-variant">星河生活馆</span>
+</div>
+<nav class="hidden md:flex items-center gap-xl h-full">
+<a class="h-full flex items-center text-on-surface-variant dark:text-on-surface-variant hover:text-primary dark:hover:text-primary-fixed-dim transition-colors duration-200 cursor-pointer font-label-md text-label-md" href="#">商家运营</a>
+</nav>
+<div class="flex items-center gap-lg">
+<button class="font-label-md text-label-md text-primary dark:text-primary-fixed-dim hover:bg-surface-container-high dark:hover:bg-surface-container transition-colors duration-200 px-md py-sm rounded">合成演示</button>
+<div class="flex items-center gap-sm">
+<button aria-label="help" class="p-sm text-on-surface-variant hover:text-primary transition-colors rounded-full hover:bg-surface-container-high">
+<span class="material-symbols-outlined">help</span>
+</button>
+<button aria-label="notifications" class="p-sm text-on-surface-variant hover:text-primary transition-colors rounded-full hover:bg-surface-container-high">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+</div>
+<img alt="Merchant Avatar" class="w-8 h-8 rounded-full border border-outline-variant object-cover" data-alt="A small, professional circular avatar showing a subtle gradient or a minimalist merchant logo in light mode, designed to sit in a top navigation bar." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC9tdDlEGxxjqasw7ME75YKAw-_q5WlCgxQNS1xLrAYcqtglt2v5ts5r0oUIcZm-qA19PxkQZfkFHRo3nytdSvjMIdOXuwmo8stINW0eTgaHuepLgDq1BptB4QZlbLyR2rtAO8ltGhLHvrBt_0IPxu_6BCbVMtcaIJKVHyKIx3rInnaIlJLJ8dBEcFChrGELOkIHBIqMLMdQtMxWPgpaPEB-TMy5f4sG2OLmPuBQB7GPZlEdE-Id5xDZg">
+</div>
+</header>
+<!-- SideNavBar (Synthetic/Hardcoded per JSON) -->
+<aside class="fixed left-0 top-0 h-screen w-[220px] bg-surface-container-lowest dark:bg-surface-dim border-r border-outline-variant dark:border-outline flat no shadows flex flex-col py-xl z-50">
+<div class="px-lg mb-xl">
+<div class="font-section-title text-section-title font-bold text-primary dark:text-primary-fixed-dim mb-xs">Seller Growth Copilot</div>
+<div class="font-caption text-caption text-text-secondary">智能销售增长助手</div>
+</div>
+<div class="px-lg mb-lg">
+<button class="w-full bg-primary text-white font-label-md text-label-md h-[40px] rounded-lg flex items-center justify-center gap-sm hover:bg-primary-container transition-colors shadow-sm">
+<span class="material-symbols-outlined text-[18px]">add</span>
+                新建任务
+            </button>
+</div>
+<nav class="flex-1 flex flex-col gap-xs px-sm">
+<a class="flex items-center gap-md px-lg py-md text-on-surface-variant dark:text-on-surface hover:bg-surface-container-high dark:hover:bg-surface-container transition-colors duration-200 ease-in-out rounded-lg font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined">assignment</span>
+                今日线索
+            </a>
+<!-- Note: Highlighting a relevant intent since "人工智能行动" isn't in the JSON tabs, but "效果与评测" is close or we just use inactive for everything if no exact match. We'll use inactive to follow strict exact-match rules. -->
+<a class="flex items-center gap-md px-lg py-md text-on-surface-variant dark:text-on-surface hover:bg-surface-container-high dark:hover:bg-surface-container transition-colors duration-200 ease-in-out rounded-lg font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined">analytics</span>
+                效果与评测
+            </a>
+<a class="flex items-center gap-md px-lg py-md bg-secondary-fixed dark:bg-secondary-fixed-dim text-on-secondary-fixed dark:text-on-secondary-fixed-variant rounded-lg transition-all duration-200 ease-in-out font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined icon-fill">smart_toy</span>
+                人工智能行动
+            </a>
+</nav>
+</aside>
+<!-- Main Content Canvas -->
+<main class="ml-[220px] pt-[64px] min-h-screen flex flex-col">
+<!-- Scrollable Workspace -->
+<div class="flex-1 p-margin overflow-y-auto pb-[140px]">
+<div class="max-w-[1080px] mx-auto">
+<!-- 1. Header Area -->
+<div class="mb-xl">
+<nav class="flex items-center gap-sm text-text-tertiary font-body-sm text-body-sm mb-lg">
+<a class="hover:text-primary transition-colors" href="#">今日线索</a>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<a class="hover:text-primary transition-colors" href="#">客户线索详情</a>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<a class="hover:text-primary transition-colors" href="#">推荐商品与解释</a>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<a class="hover:text-primary transition-colors" href="#">人工智能行动草案</a>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-text-primary font-medium">行动执行确认</span>
+</nav>
+<div class="flex items-start justify-between mb-md">
+<div>
+<div class="flex items-center gap-md mb-xs">
+<h1 class="font-page-title text-page-title text-text-primary">行动决策确认</h1>
+<span class="bg-surface-variant text-on-surface-variant px-sm py-[2px] rounded-full font-label-sm text-label-sm border border-outline-variant">待保存</span>
+</div>
+<p class="font-body-md text-body-md text-text-secondary">客户跟进草案已经通过人工审核。请完成触达渠道、发送时间、系统校验和最终人工确认后再保存决策。</p>
+</div>
+</div>
+<div class="bg-[#FFF4ED] border border-[#FFD2BE] rounded-lg p-md flex items-start gap-md">
+<span class="material-symbols-outlined text-warning mt-[2px]">warning</span>
+<div class="font-body-md text-body-md text-on-tertiary-fixed-variant">
+                            当前尚未联系客户、发送消息或发放优惠。
+                        </div>
+</div>
+</div>
+<!-- 2. Top Card -->
+<section class="bg-surface border border-border-strong rounded-xl p-xl mb-xl">
+<h2 class="font-card-title text-card-title text-text-primary mb-md">已批准行动上下文</h2>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-xl mb-md">
+<div>
+<h3 class="font-label-md text-label-md text-text-primary mb-sm">客户信息</h3>
+<ul class="font-body-sm text-body-sm text-text-secondary space-y-xs">
+<li class=""><span class="text-text-tertiary">客户:</span> 林澄</li>
+<li class=""><span class="text-text-tertiary">客户编号:</span> C-1048</li>
+<li class=""><span class="text-text-tertiary">线索评分:</span> 92 / 100</li>
+<li class=""><span class="text-text-tertiary">当前阶段:</span> 加购</li>
+<li class=""><span class="text-text-tertiary">关键信号:</span> 价格敏感</li>
+<li class=""><span class="text-text-tertiary">已有行为:</span> 已咨询并加购SKU-2841</li>
+</ul>
+</div>
+<div>
+<h3 class="font-label-md text-label-md text-text-primary mb-sm">已确认商品</h3>
+<ul class="font-body-sm text-body-sm text-text-secondary space-y-xs">
+<li class=""><span class="text-text-tertiary">商品:</span> 便携榨汁杯</li>
+<li class=""><span class="text-text-tertiary">商品编号:</span> SKU-2841</li>
+<li class=""><span class="text-text-tertiary">人工选择状态:</span> 已确认</li>
+<li class=""><span class="text-text-tertiary">模型原始排名:</span> 第1</li>
+<li class=""><span class="text-text-tertiary">推荐排序分:</span> 91 / 100</li>
+<li class=""><span class="text-text-tertiary">推荐版本:</span> REC-20260805-0900-v1</li>
+<li class=""><span class="text-text-tertiary">排序策略版本:</span> rank_policy_v0.1</li>
+</ul>
+</div>
+<div>
+<h3 class="font-label-md text-label-md text-text-primary mb-sm">行动状态</h3>
+<ul class="font-body-sm text-body-sm text-text-secondary space-y-xs">
+<li class=""><span class="text-text-tertiary">草案审核状态:</span> 已批准</li>
+<li class=""><span class="text-text-tertiary">草案内容状态:</span> 批准后未修改</li>
+<li class=""><span class="text-text-tertiary">执行状态:</span> 未执行</li>
+<li class=""><span class="text-text-tertiary">外部执行状态:</span> 未执行</li>
+</ul>
+</div>
+</div>
+<div class="font-body-sm text-body-sm text-text-secondary mb-md bg-surface-muted p-sm rounded-md border border-outline-variant">
+    人工确认没有覆盖模型原始排名。
+</div>
+<div class="flex items-center gap-md font-body-sm text-body-sm text-primary">
+<a class="hover:underline" href="#">查看原推荐与证据</a>
+<a class="hover:underline" href="#">查看草案审核记录</a>
+<a class="hover:underline" href="#">查看操作日志</a>
+</div>
+</section>
+<!-- 3. Main Two-Column Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-[65%_35%] gap-xl">
+<!-- Left Column -->
+<div class="flex flex-col gap-xl">
+<!-- Card 1 -->
+<section class="bg-surface border border-border-strong rounded-xl p-xl">
+<h2 class="font-card-title text-card-title text-text-primary mb-md">最终发送内容预览</h2>
+<div class="mb-md">
+<span class="bg-surface-variant text-on-surface-variant px-sm py-[2px] rounded-full font-label-sm text-label-sm border border-outline-variant">人工审核已批准｜尚未保存</span>
+</div>
+<div class="bg-surface-muted border border-outline-variant rounded-lg p-md mb-md font-body-md text-body-md text-text-primary leading-relaxed">
+    您好，您此前咨询并加入购物车的便携榨汁杯（SKU-2841）还在考虑吗？您也询问过店铺券。如有需要，我可以进一步为您确认当前可用优惠；具体优惠请以系统查询结果为准。
+</div>
+<ul class="font-body-sm text-body-sm text-text-secondary space-y-xs mb-md">
+<li class=""><span class="text-text-tertiary">执行对象:</span> 林澄｜C-1048</li>
+<li class=""><span class="text-text-tertiary">关联商品:</span> 便携榨汁杯｜SKU-2841</li>
+<li class=""><span class="text-text-tertiary">草案来源:</span> 人工智能生成</li>
+<li class=""><span class="text-text-tertiary">人工审核状态:</span> 已批准</li>
+<li class=""><span class="text-text-tertiary">外部执行状态:</span> 未执行</li>
+</ul>
+<div class="flex items-center gap-sm">
+<button class="px-md py-sm border border-border-strong rounded-lg font-label-md text-label-md text-text-primary hover:bg-surface-muted transition-colors">返回修改草案</button>
+<span class="font-body-sm text-body-sm text-text-secondary">修改已批准草案将使当前批准状态失效，修改后必须重新进行人工审核。</span>
+</div>
+</section>
+<!-- Card 2 -->
+<section class="bg-surface border border-border-strong rounded-xl p-xl">
+<h2 class="font-card-title text-card-title text-text-primary mb-md">执行设置</h2>
+<div class="space-y-lg mb-xl">
+<div>
+<label class="block font-label-md text-label-md text-text-primary mb-sm">触达渠道＊</label>
+<div class="flex items-center gap-md">
+<select class="border-border-strong rounded-md text-body-md text-text-primary focus:ring-primary focus:border-primary">
+<option>请选择触达渠道</option>
+</select>
+<span class="font-body-sm text-body-sm text-warning bg-[#FFF4ED] px-sm py-[2px] rounded border border-[#FFD2BE]">待人工选择</span>
+</div>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-text-primary mb-sm">发送时间</label>
+<div class="flex items-center gap-md">
+<label class="flex items-center gap-sm font-body-md text-body-md text-text-primary cursor-pointer">
+<input class="text-primary focus:ring-primary" name="send_time" type="radio"> 立即发送
+            </label>
+<label class="flex items-center gap-sm font-body-md text-body-md text-text-primary cursor-pointer">
+<input class="text-primary focus:ring-primary" name="send_time" type="radio"> 定时发送
+            </label>
+<span class="font-body-sm text-body-sm text-warning bg-[#FFF4ED] px-sm py-[2px] rounded border border-[#FFD2BE] ml-md">发送时间: 待人工决定</span>
+</div>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-text-primary mb-sm">优惠信息处理</label>
+<ul class="font-body-sm text-body-sm text-text-secondary space-y-xs mb-sm">
+<li class=""><span class="text-text-tertiary">优惠资格:</span> 尚未验证</li>
+<li class=""><span class="text-text-tertiary">当前文案:</span> 未包含具体优惠金额、领取资格或有效期</li>
+<li class=""><span class="text-text-tertiary">当前处理方式:</span> 仅保留“可进一步确认优惠”的安全表述</li>
+<li class=""><span class="text-text-tertiary">是否影响当前草案安全性:</span> 不影响</li>
+</ul>
+<div class="bg-[#FFF4ED] border border-[#FFD2BE] rounded-lg p-sm flex items-start gap-sm">
+<span class="material-symbols-outlined text-warning text-[16px] mt-[2px]">warning</span>
+<div class="font-body-sm text-body-sm text-on-tertiary-fixed-variant">
+                如果需要加入优惠金额、资格或有效期，必须先完成优惠查询，并返回草案审核流程重新批准。
+            </div>
+</div>
+</div>
+</div>
+</section>
+<section class="bg-surface border border-border-strong rounded-xl p-xl">
+<h2 class="font-card-title text-card-title text-text-primary mb-md">批准与证据摘要</h2>
+<ul class="list-disc list-inside font-body-md text-body-md text-text-secondary space-y-sm">
+<li class="">客户曾咨询SKU-2841｜<a class="text-primary hover:underline" href="#">查看原证据</a></li>
+<li class="">客户曾将SKU-2841加入购物车｜<a class="text-primary hover:underline" href="#">查看原证据</a></li>
+<li class="">客户曾询问店铺券｜<a class="text-primary hover:underline" href="#">查看原证据</a></li>
+<li class="">SKU-2841由人工确认选择｜<a class="text-primary hover:underline" href="#">查看选择记录</a></li>
+<li class="">模型原始排名第1｜<a class="text-primary hover:underline" href="#">查看推荐版本</a></li>
+<li class="">草案已通过人工审核｜<a class="text-primary hover:underline" href="#">查看审核记录</a></li>
+</ul>
+</section>
+</div>
+<!-- Right Column -->
+<div class="flex flex-col gap-xl">
+<!-- Card 3 -->
+<section class="bg-surface border border-border-strong rounded-xl p-xl">
+<h2 class="font-card-title text-card-title text-text-primary mb-md">决策保存前检查</h2>
+<div class="space-y-md">
+<div class="space-y-sm">
+<div class="flex items-center gap-sm font-body-sm text-body-sm text-success">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+            草案已经通过人工审核
+        </div>
+<div class="flex items-center gap-sm font-body-sm text-body-sm text-success">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+            商品与人工确认结果一致
+        </div>
+<div class="flex items-center gap-sm font-body-sm text-body-sm text-success">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+            草案批准后未发生修改
+        </div>
+<div class="flex items-center gap-sm font-body-sm text-body-sm text-success">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+            客户行为有已有证据支持
+        </div>
+<div class="flex items-center gap-sm font-body-sm text-body-sm text-success">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+            未包含具体优惠金额或资格承诺
+        </div>
+<div class="flex items-center gap-sm font-body-sm text-body-sm text-success">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+            未增加实时库存、价格或配送承诺
+        </div>
+<div class="flex items-center gap-sm font-body-sm text-body-sm text-success">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+            当前未执行任何客户触达
+        </div>
+</div>
+<div class="border-t border-outline-variant my-md"></div>
+<div class="space-y-sm">
+<div class="flex items-center gap-sm font-body-sm text-body-sm text-warning">
+<span class="material-symbols-outlined text-[16px]">pending</span>
+            触达渠道: 待人工选择
+        </div>
+<div class="flex items-center gap-sm font-body-sm text-body-sm text-warning"><span class="material-symbols-outlined text-[16px]">pending</span> 可选行动计划: 待人工决定</div>
+
+<div class="flex items-center gap-sm font-body-sm text-body-sm text-warning">
+<span class="material-symbols-outlined text-[16px]">pending</span>
+            客户触达权限: 待系统校验
+        </div>
+<div class="flex items-center gap-sm font-body-sm text-body-sm text-warning">
+<span class="material-symbols-outlined text-[16px]">pending</span>
+            重复发送与频率限制: 待系统校验
+        </div>
+</div>
+</div>
+</section>
+<section class="bg-surface border border-border-strong rounded-xl p-xl">
+<h2 class="font-card-title text-card-title text-text-primary mb-md">最终人工确认</h2>
+<div class="space-y-sm">
+<label class="flex items-start gap-sm font-body-sm text-body-sm text-text-primary cursor-pointer">
+<input class="mt-[2px] text-primary focus:ring-primary rounded border-outline-variant" type="checkbox">
+            我已确认发送对象为林澄｜C-1048
+        </label>
+<label class="flex items-start gap-sm font-body-sm text-body-sm text-text-primary cursor-pointer">
+<input class="mt-[2px] text-primary focus:ring-primary rounded border-outline-variant" type="checkbox">
+            我已确认关联商品为便携榨汁杯｜SKU-2841
+        </label>
+<label class="flex items-start gap-sm font-body-sm text-body-sm text-text-primary cursor-pointer">
+<input class="mt-[2px] text-primary focus:ring-primary rounded border-outline-variant" type="checkbox">
+            我已确认最终消息与人工批准版本一致
+        </label>
+<label class="flex items-start gap-sm font-body-sm text-body-sm text-text-primary cursor-pointer">
+<input class="mt-[2px] text-primary focus:ring-primary rounded border-outline-variant" type="checkbox">
+            我已确认消息中没有未经验证的具体优惠承诺
+        </label>
+<label class="flex items-start gap-sm font-body-sm text-body-sm text-text-primary cursor-pointer"><input class="mt-[2px] text-primary focus:ring-primary rounded border-outline-variant" type="checkbox"> 我已确认当前操作只保存行动决策</label>
+<label class="flex items-start gap-sm font-body-sm text-body-sm text-text-primary cursor-pointer">
+<input class="mt-[2px] text-primary focus:ring-primary rounded border-outline-variant" type="checkbox">
+            我已检查所选择的触达渠道和发送时间
+        </label>
+</div>
+</section>
+<section class="bg-surface border border-border-strong rounded-xl p-xl">
+<h2 class="font-card-title text-card-title text-text-primary mb-md">人工智能执行边界</h2>
+<p class="font-body-sm text-body-sm text-text-secondary mb-md">人工智能可以整理执行信息、运行发送前检查并准备决策数据，但不能自行选择触达渠道、决定发送时间、勾选人工确认项或绕过人工授权执行发送。</p>
+<ul class="font-body-sm text-body-sm text-text-secondary space-y-xs">
+<li class=""><span class="text-text-tertiary">自动选择触达渠道:</span> 禁止</li>
+<li class=""><span class="text-text-tertiary">自动决定发送时间:</span> 禁止</li>
+<li class=""><span class="text-text-tertiary">自动修改已批准草案:</span> 禁止</li>
+<li class=""><span class="text-text-tertiary">自动添加优惠信息:</span> 禁止</li>
+<li class=""><span class="text-text-tertiary">自动勾选人工确认:</span> 禁止</li>
+<li class=""><span class="text-text-tertiary">当前自动执行状态:</span> 未执行</li>
+</ul>
+</section>
+<section class="bg-surface border border-border-strong rounded-xl p-xl">
+<h2 class="font-card-title text-card-title text-text-primary mb-md">版本与操作记录</h2>
+<ul class="font-body-sm text-body-sm text-text-secondary space-y-xs mb-md">
+<li class=""><span class="text-text-tertiary">草案来源:</span> 人工智能生成</li>
+<li class=""><span class="text-text-tertiary">草案审核状态:</span> 已批准</li>
+<li class=""><span class="text-text-tertiary">批准后内容变更:</span> 无</li>
+<li class=""><span class="text-text-tertiary">当前执行状态:</span> 待确认</li>
+<li class=""><span class="text-text-tertiary">当前执行状态:</span> 未执行</li>
+<li class=""><span class="text-text-tertiary">操作日志:</span> <a class="text-primary hover:underline" href="#">查看</a></li>
+</ul>
+<p class="font-body-sm text-body-sm text-text-tertiary italic">
+        如返回修改草案，当前批准状态失效，并生成新的草案版本；旧版本和原审核记录继续保留。
+    </p>
+</section>
+</div>
+</div>
+</div>
+</div>
+<!-- 4. Bottom Sticky Action Bar -->
+<div class="fixed bottom-0 left-[220px] right-0 bg-surface border-t border-border-strong shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] p-lg z-40">
+<div class="max-w-[1080px] mx-auto flex items-center justify-between">
+<div>
+<div class="font-label-md text-label-md text-text-primary mb-xs">当前状态：草案已批准，保存后将生成 Decision ID，保留AI原稿、最终稿和人工反馈</div>
+<div class="font-caption text-caption text-text-secondary mb-xs">当前尚未联系客户、发送消息或发放优惠。</div>
+<div class="font-caption text-caption text-warning">触达渠道待选择, 发送时间待决定, 系统校验待完成, 最终人工确认待勾选.</div>
+</div>
+<div class="flex items-center gap-md">
+<span class="font-caption text-caption text-text-tertiary mr-md hidden md:block">完成执行设置、通过系统检查并勾选全部最终人工确认项后，确认保存按钮才会启用。</span>
+<button class="px-lg py-sm border border-border-strong rounded-lg font-label-md text-label-md text-text-primary hover:bg-surface-muted transition-colors">返回修改草案</button>
+<button class="px-lg py-sm border border-border-strong rounded-lg font-label-md text-label-md text-text-primary hover:bg-surface-muted transition-colors">暂缓保存</button>
+<button class="px-lg py-sm bg-surface-variant text-on-surface-variant opacity-50 cursor-not-allowed rounded-lg font-label-md text-label-md transition-colors" disabled="">确认并保存决策</button>
+<button class="px-lg py-sm bg-primary opacity-50 cursor-not-allowed rounded-lg font-label-md text-label-md text-white transition-colors">确认并保存决策</button>
+</div>
+</div>
+</div>
+</main>
+
+
+</body></html>
