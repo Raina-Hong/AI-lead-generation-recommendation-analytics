@@ -56,7 +56,7 @@ export default async function ActionConfirmPage({ params, searchParams }: PagePr
       <ScopeBanner>
         <strong className="text-text-primary">{generationMode === "precomputed_demo" ? "公开演示模式：" : "当前尚未联系客户："}</strong>{" "}
         {generationMode === "precomputed_demo"
-          ? "本页面使用合成数据和预生成 AI 草稿，本次操作不会调用实时模型，也不会触达真实客户。演示决定仅保存在当前浏览器。"
+          ? "数据类型：Synthetic Mock Data；草稿来源：预设演示草稿（非实时 AI）。实时模型调用：否；未联系真实客户、未发送消息、未创建优惠、未执行外部业务操作。演示决定仅保存在当前浏览器。"
           : "保存只写入浏览器本地 Mock Repository，不发送消息、不创建优惠、不执行外部业务动作。"}
       </ScopeBanner>
 

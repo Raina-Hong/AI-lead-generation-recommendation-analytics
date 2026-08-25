@@ -29,6 +29,7 @@ describe("configured action generation", () => {
     expect(loadOpenAIGeneration).not.toHaveBeenCalled();
     expect(result.httpStatus).toBe(200);
     expect(result.draft.generationMetadata.source).toBe("precomputed_demo");
+    expect(result.draft.generationMetadata.model).toBe("not-called");
     expect(result.draft.gptCalled).toBe(false);
     expect(result.draft.generationMetadata.realModelCall).toBe(false);
   });

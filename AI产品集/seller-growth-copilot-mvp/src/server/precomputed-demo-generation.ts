@@ -109,7 +109,7 @@ function nonMarketingContent(context: TrustedActionContext, actionType: AllowedA
 function fallbackResult(context: TrustedActionContext, generatedAt: string, errorCode: string): PrecomputedDemoResult {
   const ready = createReadyActionDraft(context, generatedAt);
   const content: ActionDraftContent = {
-    objective: "预生成演示上下文不完整，安全停止生成并转人工处理",
+    objective: "预设演示上下文不完整，安全停止生成并转人工处理",
     actionType: null,
     suggestedChannel: null,
     messageSubject: "",
@@ -122,7 +122,7 @@ function fallbackResult(context: TrustedActionContext, generatedAt: string, erro
     evidenceIds: context.allowedEvidenceIds,
     originalDraft: content,
     rationale: [],
-    warnings: ["预生成演示未形成安全草稿；不会展示客户可发送文案。"],
+    warnings: ["模板化演示内容未形成安全草稿；不会展示客户可发送文案。"],
     riskFlags: [errorCode, "manual_handling_required"],
     abstain: true,
     abstainReason: `安全回退：${errorCode}`,

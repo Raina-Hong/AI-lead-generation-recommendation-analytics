@@ -1,6 +1,6 @@
 # Seller Growth Copilot — MVP Batch 4
 
-基于 Next.js App Router、TypeScript 与 Tailwind CSS 的全交互作品集 Demo。线索、客户、Evidence、商品、决策和评测数据全部为 **Synthetic Mock Data**；操作不会发送真实营销消息、联系真实客户、创建优惠或触发外部业务动作。
+基于 Next.js App Router、TypeScript 与 Tailwind CSS 的全交互 AI 产品原型。线索、客户、Evidence、商品、决策和评测数据全部为 **Synthetic Mock Data**；操作不会发送真实营销消息、联系真实客户、创建优惠或触发外部业务动作。
 
 ## 生成模式
 
@@ -8,12 +8,14 @@
 
 | 模式 | 用途 | OpenAI 调用 | 配置要求 |
 | --- | --- | --- | --- |
-| `precomputed_demo` | 公开网站与作品集演示；安全默认值 | 不创建 OpenAI Client，不产生外部请求 | 不需要 OpenAI 配置 |
+| `precomputed_demo` | 公开作品集 Demo；安全默认值；使用确定性代码模板构建预设演示草稿（非实时 AI） | 不创建 OpenAI Client，不产生外部请求 | 不需要 OpenAI 配置 |
 | `openai` | 本地开发、真实模型 smoke test 与后续离线评测 | 服务端 Responses API + Zod Structured Outputs | 需要 `OPENAI_API_KEY` 和 `OPENAI_MODEL` |
 
-非法或缺失的 `ACTION_GENERATION_MODE` 会安全回退为 `precomputed_demo`，不能由浏览器请求覆盖。`openai` 模式发生错误时只返回安全 fallback，不会静默切换预生成内容。
+非法或缺失的 `ACTION_GENERATION_MODE` 会安全回退为 `precomputed_demo`，不能由浏览器请求覆盖。`openai` 模式发生错误时只返回安全 fallback，不会静默切换为模板化演示内容。
 
-两种模式都从 Customer ID 和 Product ID 在服务端重建 Trusted Action Context，并在返回前运行同一个确定性 Validator。所有草稿都必须经过人工审核，确认决定只保存在当前浏览器的 localStorage。
+两种模式都从 Customer ID 和 Product ID 在服务端重建 Trusted Action Context，并在返回前运行同一个确定性 Validator。`openai` 路径已经实现，但目前没有执行真实付费 API 调用。所有草稿都必须经过人工审核，确认决定只保存在当前浏览器的 localStorage。
+
+公开 Demo 的来源元数据如实为 `generationSource=precomputed_demo`、`gptCalled=false`、`realModelCall=false`、`model=not-called`。这表示草稿来自确定性模板，不表示曾由真实模型提前生成。
 
 ## 本地运行
 
@@ -41,7 +43,7 @@ OPENAI_MODEL=your-supported-model
 - 线索筛选、排序和分页；
 - Evidence 查看与溯源；
 - 三个候选 SKU 的选择和比较；
-- 预生成草稿、人工编辑和确定性 Validator；
+- 预设演示草稿（非实时 AI）、人工编辑和确定性 Validator；
 - 批准、修改后批准、拒绝和暂缓；
 - 确认页可信重验证与浏览器本地保存；
 - 刷新恢复本地决定；
@@ -94,8 +96,9 @@ pnpm check:routes
 
 - 浏览器只提交 Customer ID 与 Product ID；商品、Evidence、权限和版本由服务端可信数据重建；
 - `/api/actions/validate` 在确认页恢复和最终保存前重新运行当前 Validator；
-- 预生成内容按 Product ID 选择表达模板，但名称、SKU、价格、Evidence 和权限全部来自 Trusted Action Context；
+- 模板化演示内容按 Product ID 选择表达模板，但名称、SKU、价格、Evidence 和权限全部来自 Trusted Action Context；
 - 禁止虚构优惠、实时库存、配送保证、价格保证和业务结果；
 - 原始 OpenAI Responses API + Structured Outputs 路径保留，只在显式 `openai` 模式加载；
+- Synthetic Demo/Test State 使用独立的本地状态生成器，与正常服务端生成入口明确分离；
 - 不发送客户消息，不创建优惠，不执行外部业务动作；
 - 设计规范见 [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md)。

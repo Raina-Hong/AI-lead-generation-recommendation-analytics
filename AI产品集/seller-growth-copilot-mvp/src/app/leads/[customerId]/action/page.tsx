@@ -60,7 +60,7 @@ export default async function ActionPage({ params, searchParams }: PageProps<"/l
       <ScopeBanner>
         <strong className="text-text-primary">{generationMode === "precomputed_demo" ? "公开演示模式：" : "本地 OpenAI 模式："}</strong>{" "}
         {generationMode === "precomputed_demo"
-          ? "本页面使用合成数据和预生成 AI 草稿，本次操作不会调用实时模型，也不会触达真实客户。"
+          ? "数据类型：Synthetic Mock Data；草稿来源：预设演示草稿（非实时 AI）。实时模型调用：否；未联系真实客户、未发送消息、未创建优惠、未执行外部业务操作。"
           : "本页面使用合成数据并通过服务端 OpenAI 生成草稿；结果仍需确定性校验和人工审核，不会自动触达客户。"}
       </ScopeBanner>
 
